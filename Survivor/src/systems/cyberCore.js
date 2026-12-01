@@ -5,18 +5,11 @@
 import { player } from "../core/state.js";
 import { CORE_NODE } from "../data/cyberCore.js";
 import { SIDE_WEAPON_CARDS, applyUpgrade } from "../data/upgrades.js";
+import { applyStatEffects, sumEffects } from "./statEffects.js";
 
 /** Effets cumulés de plusieurs nœuds (les parts s'additionnent). */
 export function coreEffects(ids) {
-  /** @type {Record<string, any>} */
-  const out = {};
-  for (const id of ids) {
-    for (const [k, v] of Object.entries(CORE_NODE[id]?.effects || {})) {
-      if (typeof v === "number") out[k] = (out[k] || 0) + v;
-      else out[k] = v;
-    }
-  }
-  return out;
+  return sumEffects(ids.map((id) => CORE_NODE[id]?.effects));
 }
 
 /**
@@ -27,18 +20,7 @@ export function applyCyberCore(ids) {
   if (ids.length === 0) return;
   const e = coreEffects(ids);
   player.core = { nodes: [...ids], ...e };
-  player.attack *= 1 + (e.damage || 0);
-  player.attackSpeed /= Math.max(0.1, 1 + (e.fireRate || 0));
-  player.xpBonus += e.xp || 0;
-  player.goldBonus += e.gold || 0;
-  player.critChance += e.crit || 0;
-  player.defense += e.defense || 0;
-  player.regen += e.regen || 0;
-  player.maxHealth = Math.max(1, Math.round(player.maxHealth * (1 + (e.healthPct || 0))));
-  player.baseSpeed *= 1 + (e.speed || 0);
-  player.speed = player.baseSpeed;
-  player.dashCooldown = Math.round(player.dashCooldown * (1 - (e.dashCooldown || 0)));
-  if (e.ultCharge) player.maxUltCharge = Math.max(1, Math.round(player.maxUltCharge * (1 - e.ultCharge)));
+  applyStatEffects(e);
   for (let i = 0; i < (e.sideWeapons || 0); i++) grantRandomSideWeapon();
   player.health = player.maxHealth;
 }

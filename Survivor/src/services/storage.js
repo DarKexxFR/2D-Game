@@ -4,6 +4,7 @@ import { ACCOUNT_SCALING, LIMITS, STORAGE_KEYS } from "../config.js";
 import { DEFAULT_EQUIPPED } from "../data/items.js";
 import { DEFAULT_SKIN } from "../data/skins.js";
 import { sanitizeChallenges } from "./friendChallenge.js";
+import { sanitizeMastery } from "../data/mastery.js";
 
 function readJSON(key, fallback) {
   try {
@@ -54,6 +55,8 @@ export const account = {
   pulseShards: 0, // Éclats de Pulse (démantèlement à la Forge, voir data/pulseShards.js)
   // Cœur Cybernétique (data/cyberCore.js) : nœuds achetés et nœuds actifs (au plus CYBER_CORE.activeSlots)
   cyberCore: { owned: [], active: [] },
+  /** @type {import("../data/mastery.js").MasteryState} maîtrise des héros et des armes (services/mastery.js) */
+  mastery: { heroes: {}, weapons: {} },
   /** @type {import("./friendChallenge.js").SavedChallenge[]} défis entre amis récents (services/friendChallenge.js) */
   challenges: [],
 };
@@ -96,6 +99,7 @@ export function loadAccount() {
     active: Array.isArray(saved.cyberCore?.active) ? saved.cyberCore.active : [],
   };
   account.challenges = sanitizeChallenges(saved.challenges);
+  account.mastery = sanitizeMastery(saved.mastery);
   account.bestiary = { ...bestiaryFromStats(account.achievementStats), ...saved.bestiary };
   // Sauvegarde d'avant le tutoriel : un joueur qui a déjà fini une partie n'en a pas besoin
   account.tutorialDone = saved.tutorialDone ?? account.achievementStats.runs > 0;

@@ -523,6 +523,17 @@ Principes :
   `#btnChallengeSend`, statistique `challengeWins` (succès Rival, Inarrêtable). Hors classements, pas de pub
   « revivre », aucun serveur. Ajouter un héros, une arme ou un modificateur change les règles des anciens codes
   (comme pour le défi du jour). Tests : `tests/friend-challenge.spec.js`.
+- **Maîtrise** (`data/mastery.js` réglages et contenu, `services/mastery.js` progression, `systems/mastery.js` bonus en
+  partie, écran `ui/masteryMenu.js`, `#modal=maitrise`, bouton MAÎTRISE du dock de l'accueil) : `account.mastery`
+  (`{ heroes: { id: { xp, trials, awaken } }, weapons: { id: { xp } } }`, `sanitizeMastery` au chargement, synchronisé).
+  `addRunMastery` en fin de partie (`settleMastery` de `main.js`, survie / défis / Boss Rush / coop, jamais en duel) :
+  XP au héros (10 niveaux) et à l'arme (5 rangs), or des niveaux, épreuves (`MASTERY_TRIALS`, `TRIAL_KINDS`, jamais en
+  Facile). `applyMastery` après les talents (jamais en défi du jour ni défi entre amis) : dégâts par niveau / rang,
+  Signature (niveau 3, effets déclaratifs appliqués par `applyStatEffects` de `systems/statEffects.js`, partagé avec le
+  Cœur Cybernétique), résumé dans `player.mastery`. Éveil (niveau 6, `MASTERY_AWAKENINGS`) lu dans `systems/skills.js`
+  par `awakening(heroId)`. Niveau 10 = traînée exclusive `laurels` (`mastery: true` dans `data/skins.js`, jamais en
+  vente). **Nouveau héros = sa Signature, son Éveil et 3 épreuves** (`tests/mastery.spec.js`). Succès du groupe
+  « Maîtrise » (`bestMastery`, `heroesSigned`, `masteryTrials`, `bestWeaponRank`).
 - **Événements du week-end** (`data/weekendEvents.js`, `services/weekendEvent.js`) : samedi et dimanche (heure
   locale), un événement par semaine à tour de rôle (`eventOfWeek`, numéro de semaine). Multiplicateurs `gold`,
   `accountXp`, `seasonXp` sur les récompenses du compte seulement (`payRunRewards` de `main.js`, `bonus` de
@@ -607,7 +618,8 @@ fusion d'armes d'appoint, forge d'équipement, 10 nouvelles augmentations, fenê
 reprise d'une partie interrompue, anomalies de biome (verglas, tourelles piratables, portails), Marchand Noir, synergies pour les 8 familiers, démantèlement et attributs mythiques, Cœur Cybernétique, support manette (jeu, menus, une manette par joueur), rendu néon (grille vivante, halo, aberration, écran rétro), vaisseaux de héros et boss animés en code, illustrations des menus,
 tous les modèles redessinés (coques de skin, 20 boss, ennemis, familiers), 10 emplacements de pouvoir et 14 fusions de pouvoirs,
 110 icônes faites main dans Figma, qualité AUTO et moteur allégé (grille fine, plus de mise en page forcée), défi entre amis
-(code + lien avec le score à battre), événements du week-end.
+(code + lien avec le score à battre), événements du week-end, maîtrise des héros et des armes (Signature, Éveil des
+compétences, 24 épreuves, rangs d'armes).
 
 Pubs : régie choisie = AdSense H5 Games Ads (adaptateur prêt, en attente de l'accord de Google, voir `PUBS.md`).
 
