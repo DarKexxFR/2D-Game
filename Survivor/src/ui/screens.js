@@ -18,6 +18,7 @@ const SCREENS = [
   "bossRushMenu",
   "talentMenu",
   "cyberCoreMenu",
+  "masteryMenu",
   "skinMenu",
   "upgradeMenu",
   "blackMarket",

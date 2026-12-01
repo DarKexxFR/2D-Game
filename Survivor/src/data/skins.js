@@ -39,6 +39,8 @@ export const SKIN_TRAILS = [
   { id: "embers", name: "Braises", price: 0, season: true },
   { id: "hex", name: "Hexagones", price: 0, season: true },
   { id: "bolt", name: "Éclairs", price: 0, season: true },
+  // Exclusive de la maîtrise : donnée au premier héros au niveau de maîtrise 10 (data/mastery.js)
+  { id: "laurels", name: "Lauriers", price: 0, mastery: true },
 ];
 
 /** Couleurs offertes. `null` = couleur par défaut (héros, arme), "rainbow" = arc-en-ciel animé. */

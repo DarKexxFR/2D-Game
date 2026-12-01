@@ -43,6 +43,9 @@ import { dailyChallenge, restoreRandom, saveDailyBest, useSeed } from "./service
 import { applyTalents } from "./data/talents.js";
 import { CYBER_CORE } from "./data/cyberCore.js";
 import { applyCyberCore } from "./systems/cyberCore.js";
+import { applyMastery } from "./systems/mastery.js";
+import { addRunMastery } from "./services/mastery.js";
+import { initMasteryMenu, openMastery, showMasteryGain } from "./ui/masteryMenu.js";
 import { activeNodes } from "./services/cyberCore.js";
 import { difficultyModifier, selectedDifficulty } from "./services/difficulty.js";
 import { ensureStarterItems } from "./services/inventory.js";
@@ -404,6 +407,7 @@ function setupRun(mode, difficulty = "normal", prepare = null) {
     resetPlayer(account.level);
     applyEquipment();
     applyTalents(player, account.talents);
+    applyMastery(); // maîtrise du héros et de l'arme (data/mastery.js)
     if (CYBER_CORE.modes.includes(mode)) applyCyberCore(activeNodes()); // nœuds actifs (Cœur Cybernétique)
   }
   if (mode === "rush") {
@@ -503,6 +507,7 @@ function buildCoopShip() {
   resetPlayer(account.level);
   applyEquipment();
   applyTalents(player, account.talents);
+  applyMastery();
   if (CYBER_CORE.modes.includes("normal")) applyCyberCore(activeNodes());
   player.autoShoot = true;
   player.skin = { ...currentSkin(), resolved: true }; // dessiné tel quel chez les coéquipiers
@@ -652,6 +657,7 @@ function settleCoop(reason = "") {
     pulse: game.endless?.depth || 0,
     bonus: weekend.seasonMult,
   });
+  const mastery = settleMastery("coop");
   refreshAccountUI();
   showGameOver({
     pseudo: getPseudo(),
@@ -662,7 +668,7 @@ function settleCoop(reason = "") {
     gold: game.runGold,
     isNewRecord: false,
   });
-  showSeasonGain(season, weekend);
+  showSeasonGain(season, weekend, mastery);
   setOnlineStatus(reason || "Coop : partie hors classement mondial");
   coopRoundOver();
 }
@@ -863,6 +869,7 @@ function settleRun() {
     pulse: game.endless?.depth || 0,
     bonus: weekend.seasonMult,
   });
+  const mastery = settleMastery(lastMode);
   refreshAccountUI();
   const pseudo = getPseudo();
   if (rush) {
@@ -876,7 +883,7 @@ function settleRun() {
       gold: game.runGold,
       isNewRecord: rush.defeated > rush.bestBefore,
     });
-    showSeasonGain(season, weekend);
+    showSeasonGain(season, weekend, mastery);
     setOnlineStatus("");
     return;
   }
@@ -891,7 +898,7 @@ function settleRun() {
       gold: game.runGold,
       isNewRecord: false,
     });
-    showSeasonGain(season, weekend);
+    showSeasonGain(season, weekend, mastery);
     setOnlineStatus("");
     return;
   }
@@ -911,7 +918,7 @@ function settleRun() {
     gold: game.runGold,
     isNewRecord,
   });
-  showSeasonGain(season, weekend);
+  showSeasonGain(season, weekend, mastery);
 
   const day = game.daily?.day;
   if (day) saveDailyBest(day, game.wave, game.totalRunXp);
@@ -969,8 +976,28 @@ function payRunRewards() {
   return bonus;
 }
 
-/** Écran de fin : XP de saison gagnée par la partie (voir services/season.js) et bonus du week-end. */
-function showSeasonGain({ xp, firstOfDay }, weekend) {
+/**
+ * Maîtrise (services/mastery.js) : XP de la partie pour le héros joué et l'arme équipée, épreuves réussies
+ * et or des niveaux gagnés. Renvoie le bilan pour l'écran de fin (null si la partie ne compte pas).
+ */
+function settleMastery(mode) {
+  return addRunMastery({
+    hero: player.hero?.id || "",
+    weapon: player.weapon?.id || "",
+    mode,
+    difficulty: game.difficulty,
+    wave: game.rush ? 0 : game.wave,
+    bosses: game.stats.bosses,
+    kills: game.kills,
+    skills: player.skillUses,
+    level: player.level,
+    pulse: game.endless?.depth || 0,
+  });
+}
+
+/** Écran de fin : XP de saison gagnée par la partie (voir services/season.js), bonus du week-end, maîtrise. */
+function showSeasonGain({ xp, firstOfDay }, weekend, mastery = null) {
+  showMasteryGain(mastery);
   const bonus = firstOfDay ? " · bonus 1re partie du jour" : "";
   $("runSeasonGain").textContent = xp > 0 ? `+${xp} XP de saison${bonus}` : "";
   const ev = weekend?.event;
@@ -1002,6 +1029,7 @@ const MENUS = {
   friendsMenu: () => openFriends(),
   talentMenu: openTalents,
   cyberCoreMenu: openCyberCore,
+  masteryMenu: () => openMastery(),
   skinMenu: openSkins,
   loginMenu: () => (isOnlineEnabled() ? openLogin("mainMenu") : showMainMenu()),
   installMenu: () => openInstall("mainMenu"),
@@ -1220,6 +1248,7 @@ function init() {
   initBossRushMenu({ onPlay: () => startGame("rush"), onBack: showMainMenu });
   initTalentMenu({ onBack: showMainMenu, onChange: refreshAccountUI });
   initCyberCoreMenu({ onBack: openTalents, onChange: refreshAccountUI });
+  initMasteryMenu({ onBack: showMainMenu });
   initSkinMenu({ onBack: showMainMenu, onChange: refreshAccountUI });
   initUpgradeMenu();
   initBlackMarket();

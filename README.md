@@ -146,6 +146,13 @@ la manette se débranche en pleine partie, vibrations et activation dans les **O
 - **Cœur Cybernétique** (écran Talents, débloqué au niveau de compte 20 ou après la vague 30) : 4 branches de 3
   passifs achetés une fois avec de l'or, au plus 3 actifs à la fois (ex. tir manuel +25 % de dégâts, arme
   d'appoint au départ contre -20 % d'or, sanctuaires maudits tenus en 3 s).
+- **Maîtrise des héros et des armes** (bouton MAÎTRISE de l'accueil) : chaque partie terminée (sauf duel) donne
+  de l'XP de maîtrise au héros joué et à l'arme équipée. 10 niveaux par héros (+1 % de dégâts par niveau et de
+  l'or) avec trois paliers : **Signature** (niveau 3, passif propre au héros), **Éveil** (niveau 6, variante de sa
+  compétence, activable ou non : Onde jumelle, Clones explosifs, Faille sismique, Comète, Bordée, Tourelles lourdes,
+  Faim du vide, Jugement final) et **Maître** (niveau 10, titre et traînée exclusive Lauriers). 3 **épreuves** par
+  héros (24 en tout : vague, boss, éliminations, compétences, niveau, Cauchemar) rapportent de l'XP en plus. 5 rangs
+  par arme (+2 % de dégâts par rang). Bonus jamais appliqués en défi du jour ni en défi entre amis ; 7 succès dédiés.
 - **Événements du week-end** : chaque samedi et dimanche (heure locale), un bonus de récompenses qui change
   chaque semaine (Ruée vers l'or, Week-end d'entraînement, Week-end de saison, Grand week-end), annoncé sur
   l'accueil. Il ne touche que l'or et l'XP du compte et de saison, jamais le score.

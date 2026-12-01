@@ -10,6 +10,31 @@
  */
 export const CHANGELOG = [
   {
+    id: "2026-12-maitrise",
+    date: "Décembre 2026",
+    title: "Maîtrise des héros et des armes",
+    items: [
+      {
+        icon: "mastery",
+        color: "#ffb347",
+        title: "Maîtrise des héros",
+        text: "Chaque partie fait progresser le héros joué, jusqu'au niveau 10 : +1 % de dégâts par niveau, de l'or, une Signature propre au héros au niveau 3 et le titre de Maître au niveau 10. Bouton MAÎTRISE sur l'accueil.",
+      },
+      {
+        icon: "bolt",
+        color: "#00e5ff",
+        title: "Éveil des compétences",
+        text: "Au niveau 6, la compétence du héros s'éveille : Onde jumelle, Clones explosifs, Faille sismique, Comète, Bordée, Tourelles lourdes, Faim du vide ou Jugement final. Activable ou non dans l'écran Maîtrise.",
+      },
+      {
+        icon: "target",
+        color: "#ff2a6d",
+        title: "Épreuves et armes",
+        text: "24 épreuves (3 par héros) rapportent de l'XP de maîtrise, chaque arme gagne 5 rangs (+2 % de dégâts par rang), 7 nouveaux succès et une traînée exclusive, Lauriers, pour le premier héros maître.",
+      },
+    ],
+  },
+  {
     id: "2026-11-defis-amis",
     date: "Novembre 2026",
     title: "Défis entre amis et week-ends",

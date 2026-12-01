@@ -1,5 +1,6 @@
 // Menu principal et compte (les coffres de la boutique sont dans chestMenu.js).
 
+import { renderHomeMastery } from "./masteryMenu.js";
 import { DIFFICULTIES } from "../config.js";
 import { HEROES, PETS } from "../data/items.js";
 import { TALENTS } from "../data/talents.js";
@@ -102,6 +103,7 @@ function refreshHomeTiles() {
   setText("homeHeroName", hero.name.toUpperCase());
   setText("homeHeroSub", pet ? `+ ${pet.name}` : "Changer de héros");
   $("homeHeroName").style.color = hero.color;
+  renderHomeMastery();
 
   const best = getDailyBest();
   setText("dailyTileSub", best ? `Record : vague ${best.wave}` : "Nouveau défi !");

@@ -89,6 +89,7 @@ function chip(key, value, className, label) {
     btn.classList.add("locked");
     const price = el("span", "skin-price");
     if (offer.season) setLabel(price, "SAISON", "season", { color: "#ff00aa" });
+    else if (offer.mastery) setLabel(price, "MAÎTRE", "mastery", { color: "#ffb347" });
     else setLabel(price, `${offer.price} `, "coin", { color: "#ffd700" });
     btn.append(price);
   }
@@ -179,6 +180,13 @@ function renderBuyBar() {
     setText("skinBuyText", `${offer.name} (${scope}) — exclusive du passe de saison`);
     btn.disabled = true;
     setLabel(btn, "PASSE DE SAISON ", "season", { color: "#888" });
+    return;
+  }
+  if (offer.mastery) {
+    // Exclusive de la maîtrise : se gagne en montant un héros au niveau 10 (écran Maîtrise)
+    setText("skinBuyText", `${offer.name} (${scope}) — un héros au niveau de maîtrise 10`);
+    btn.disabled = true;
+    setLabel(btn, "MAÎTRISE ", "mastery", { color: "#888" });
     return;
   }
   setText("skinBuyText", `${offer.name} (${scope}) — à l'essai`);

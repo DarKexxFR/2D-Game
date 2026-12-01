@@ -1,5 +1,5 @@
 // Dessin de la traînée du vaisseau (skin) : ruban, particules, étincelles, anneaux, flammes, pixels, et
-// les traînées exclusives du passe de saison (comète, braises, hexagones, éclairs). Celles-ci se passent
+// les traînées exclusives du passe de saison (comète, braises, hexagones, éclairs) et de la maîtrise (lauriers). Celles-ci se passent
 // de shadowBlur (lueur = forme plus large et transparente dessous, voir CLAUDE.md « Performances »).
 
 import { TRAIL } from "../data/skins.js";
@@ -159,5 +159,33 @@ const DRAWERS = {
       c.lineTo(x, p.y + jag);
     }
     c.stroke();
+  },
+  // --- Traînée de maîtrise (premier héros au niveau 10, data/mastery.js) ---
+  /** Paire de feuilles de laurier dorées, orientées dans le sens de la traînée, qui s'ouvrent en vieillissant. */
+  laurels(c, p, k) {
+    c.shadowBlur = 0;
+    const dir = Math.atan2(p.vy, p.vx);
+    const len = p.size * 0.32 * (0.6 + 0.4 * k);
+    const open = 0.5 + (1 - k) * 0.5;
+    c.fillStyle = k > 0.75 ? "#fff3c4" : p.color || "#ffb347";
+    for (const side of [-1, 1]) {
+      const a = dir + side * open;
+      c.globalAlpha = k * 0.85;
+      c.beginPath();
+      c.ellipse(
+        p.x + Math.cos(a) * len * 0.6,
+        p.y + Math.sin(a) * len * 0.6,
+        len * 0.6,
+        len * 0.24,
+        a,
+        0,
+        TAU,
+      );
+      c.fill();
+    }
+    c.globalAlpha = k * 0.3;
+    c.beginPath();
+    c.arc(p.x, p.y, len * 0.35, 0, TAU);
+    c.fill();
   },
 };

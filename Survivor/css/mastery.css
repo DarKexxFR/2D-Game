@@ -1,0 +1,325 @@
+/* Maîtrise des héros et des armes (ui/masteryMenu.js) : bouton de l'accueil, écran, bilan de fin. */
+
+button.dock-mastery {
+  border-color: rgba(255, 179, 71, 0.75);
+  color: #ffb347;
+}
+button.dock-mastery .ico {
+  color: inherit;
+}
+.home-hero-label small.home-hero-mastery {
+  color: #ffb347;
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+.home-hero-mastery:empty {
+  display: none;
+}
+
+/* --- Écran --- */
+#masteryMenu .mastery-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  max-width: 360px;
+  margin: 0 auto 12px;
+}
+.mastery-pane[hidden] {
+  display: none;
+}
+.mastery-heroes {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+button.mastery-hero {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 10px 6px 8px;
+  border-radius: 12px;
+  border: 1px solid #333;
+  background: rgba(255, 255, 255, 0.03);
+  color: #ddd;
+  box-shadow: none;
+  font-size: 11px;
+}
+button.mastery-hero .ico {
+  font-size: 26px;
+}
+button.mastery-hero.selected {
+  border-color: var(--hero);
+  background: color-mix(in srgb, var(--hero) 14%, transparent);
+}
+button.mastery-hero.unowned {
+  opacity: 0.6;
+}
+.mastery-hero-name {
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+.mastery-lvl {
+  color: #ffb347;
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+.mastery-bar {
+  display: block;
+  width: 100%;
+  height: 5px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.1);
+}
+.mastery-fill {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+}
+.mastery-pips {
+  display: flex;
+  gap: 4px;
+}
+.mastery-pip {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1px solid #555;
+  color: #666;
+  font-size: 9px;
+  line-height: 14px;
+}
+.mastery-pip.on {
+  border-color: #ffb347;
+  background: rgba(255, 179, 71, 0.2);
+  color: #ffb347;
+}
+
+.mastery-detail {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 179, 71, 0.35);
+  background: rgba(0, 0, 0, 0.3);
+  text-align: left;
+}
+.mastery-detail-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.mastery-detail-head .ico {
+  font-size: 34px;
+}
+.mastery-detail-title h3 {
+  margin: 0;
+  color: var(--hero);
+  font-size: 15px;
+  letter-spacing: 2px;
+}
+.mastery-detail-title small {
+  color: #aaa;
+  font-size: 11px;
+}
+.mastery-bonus {
+  margin: 0;
+  color: #ffcf8a;
+  font-size: 12px;
+}
+.mastery-steps {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.mastery-step {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid #333;
+  border-left: 3px solid #555;
+  background: rgba(255, 255, 255, 0.03);
+  opacity: 0.65;
+}
+.mastery-step.reached {
+  border-left-color: #ffb347;
+  opacity: 1;
+}
+.mastery-step-head {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+.mastery-step-label {
+  color: #888;
+  font-size: 9px;
+  letter-spacing: 1px;
+}
+.mastery-step h4 {
+  margin: 0;
+  color: #fff;
+  font-size: 13px;
+}
+.mastery-step p {
+  margin: 0;
+  color: #aaa;
+  font-size: 11px;
+}
+.mastery-step button.mastery-toggle {
+  margin-top: 4px;
+  padding: 6px 8px;
+  font-size: 11px;
+}
+.mastery-trials {
+  display: grid;
+  gap: 6px;
+}
+.mastery-trials h4 {
+  margin: 0;
+  color: #ffb347;
+  font-size: 12px;
+  letter-spacing: 2px;
+}
+.mastery-trial {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #ccc;
+}
+.mastery-trial-text {
+  flex: 1;
+}
+.mastery-trial b {
+  color: #ffb347;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.mastery-trial.done .mastery-trial-text {
+  color: #888;
+  text-decoration: line-through;
+}
+.mastery-trial-dot {
+  width: 1em;
+  height: 1em;
+  border-radius: 50%;
+  border: 1px solid #666;
+  flex: none;
+}
+.mastery-note {
+  color: #888;
+  font-size: 11px;
+}
+.mastery-weapons {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+  text-align: left;
+}
+.mastery-weapon {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid #333;
+  background: rgba(255, 255, 255, 0.03);
+}
+.mastery-weapon.unowned {
+  opacity: 0.6;
+}
+.mastery-weapon > .ico {
+  font-size: 24px;
+  flex: none;
+}
+.mastery-weapon-info {
+  display: grid;
+  gap: 3px;
+  flex: 1;
+}
+.mastery-weapon-info b {
+  color: #fff;
+  font-size: 12px;
+  letter-spacing: 1px;
+}
+.mastery-weapon-info small {
+  color: #aaa;
+  font-size: 10px;
+}
+.mastery-stars span {
+  color: #444;
+  font-size: 12px;
+}
+.mastery-stars span.on {
+  color: #ffb347;
+}
+
+@media (max-width: 760px) {
+  .mastery-heroes {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+  button.mastery-hero {
+    padding: 8px 2px 6px;
+  }
+  button.mastery-hero .ico {
+    font-size: 20px;
+  }
+  .mastery-hero-name {
+    font-size: 9px;
+    letter-spacing: 0;
+  }
+  .mastery-pip {
+    width: 13px;
+    height: 13px;
+    font-size: 8px;
+    line-height: 11px;
+  }
+  .mastery-steps,
+  .mastery-weapons {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* --- Écran de fin --- */
+#gameOver .run-mastery {
+  flex-basis: 100%;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+}
+#gameOver .run-mastery:empty {
+  display: none;
+}
+#gameOver .rewards-box .run-mastery p {
+  padding: 3px 12px;
+  font-size: 12px;
+  color: #ffcf8a;
+}
+#gameOver .rewards-box .run-mastery-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid rgba(255, 179, 71, 0.5);
+  background: rgba(255, 179, 71, 0.08);
+}
+#gameOver .rewards-box .run-mastery-line b {
+  color: #ffb347;
+}
+#gameOver .rewards-box p.run-mastery-gold {
+  color: #ffd700;
+}
+.mastery-lvl,
+.mastery-hero-name {
+  white-space: nowrap;
+}
+@media (max-width: 420px) {
+  .mastery-hero-name {
+    font-size: 8px;
+  }
+  .mastery-lvl {
+    font-size: 8px;
+    letter-spacing: 0;
+  }
+}

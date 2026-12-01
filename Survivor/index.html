@@ -44,7 +44,7 @@
         "@type": "VideoGame",
         "name": "Last Pulse",
         "url": "https://last-pulse.com/",
-        "description": "Last Pulse est un jeu vidéo de survie et de stratégie de type roguelike spatial (bullet heaven) jouable gratuitement dans le navigateur web, et installable comme application (PWA). Le joueur survit à des vagues d'ennemis, affronte des boss, améliore son vaisseau et son équipement, défie d'autres joueurs en duel 1v1 en ligne et survit en équipe en coop en ligne jusqu'à 4 joueurs.",
+        "description": "Last Pulse est un jeu vidéo de survie et de stratégie de type roguelike spatial (bullet heaven) jouable gratuitement dans le navigateur web, et installable comme application (PWA). Le joueur survit à des vagues d'ennemis, affronte des boss, améliore son vaisseau et son équipement, maîtrise ses héros et ses armes, défie d'autres joueurs en duel 1v1 en ligne et survit en équipe en coop en ligne jusqu'à 4 joueurs.",
         "inLanguage": "fr",
         "genre": ["Roguelike", "Bullet heaven", "Shoot 'em up", "Survie", "Action"],
         "gamePlatform": ["Navigateur web", "Mobile (navigateur)", "Progressive Web App"],
@@ -105,6 +105,7 @@
     <link rel="stylesheet" href="css/coop.css" />
     <link rel="stylesheet" href="css/gamepad.css" />
     <link rel="stylesheet" href="css/skins.css" />
+    <link rel="stylesheet" href="css/mastery.css" />
     <link rel="stylesheet" href="css/app.css" />
     <link rel="stylesheet" href="css/touch.css" />
   </head>
@@ -348,6 +349,7 @@
             <span class="home-hero-label">
               <b id="homeHeroName">PILOTE</b>
               <small id="homeHeroSub">Toucher pour changer</small>
+              <small id="homeHeroMastery" class="home-hero-mastery"></small>
             </span>
           </button>
 
@@ -406,6 +408,9 @@
             <button id="btnVersus" class="dock-btn"><i data-icon="sword"></i> DUEL 1V1</button>
             <button id="btnCoop" class="dock-btn dock-coop"><i data-icon="coop"></i> COOP</button>
             <button id="btnBossRush" class="dock-btn dock-rush"><i data-icon="crown"></i> BOSS RUSH</button>
+            <button id="btnMastery" class="dock-btn dock-mastery">
+              <i data-icon="mastery"></i> MAÎTRISE
+            </button>
           </nav>
           <div class="home-links">
             <a class="home-bestiary" href="bestiaire.html" target="_blank" rel="noopener">Bestiaire</a>
@@ -526,6 +531,34 @@
         <p id="coreStatus" class="core-status"></p>
         <div id="coreTree" class="core-tree"></div>
         <button id="btnCoreBack" class="secondary mt-15">RETOUR</button>
+      </div>
+
+      <!-- ===== MAÎTRISE (ui/masteryMenu.js) ===== -->
+      <div id="masteryMenu" class="menu-overlay menu-wide">
+        <div class="menu-head">
+          <h2>MAÎTRISE</h2>
+          <p class="menu-sub">
+            Joue un héros et une arme pour les maîtriser : dégâts, Signature, Éveil de compétence
+          </p>
+          <div class="gold-pill">
+            <i data-icon="coin" data-color="#ffd700"></i> <span id="masteryGoldDisplay">0</span>
+          </div>
+        </div>
+        <div class="lb-tabs mastery-tabs">
+          <button id="masteryTabHeroes" class="lb-tab active"><i data-icon="ship"></i> HÉROS</button>
+          <button id="masteryTabWeapons" class="lb-tab"><i data-icon="blaster"></i> ARMES</button>
+        </div>
+        <div id="masteryHeroPane" class="mastery-pane">
+          <div id="masteryHeroes" class="mastery-heroes"></div>
+          <div id="masteryDetail" class="mastery-detail"></div>
+        </div>
+        <div id="masteryWeaponPane" class="mastery-pane" hidden>
+          <p class="mastery-note">
+            Chaque rang : +2 % de dégâts avec cette arme et de l'or. XP gagnée en jouant avec l'arme équipée.
+          </p>
+          <div id="masteryWeapons" class="mastery-weapons"></div>
+        </div>
+        <button id="btnMasteryBack" class="secondary mt-15">RETOUR</button>
       </div>
 
       <!-- ===== SKINS ===== -->
@@ -1201,6 +1234,7 @@
           <p class="reward-gold">+<span id="runGoldGain">0</span> OR</p>
           <p id="runSeasonGain" class="reward-season"></p>
           <p id="runWeekendGain" class="reward-weekend"></p>
+          <div id="runMastery" class="run-mastery"></div>
         </div>
         <p id="challengeResult" class="challenge-result"></p>
         <div id="runStats" class="run-stats"></div>

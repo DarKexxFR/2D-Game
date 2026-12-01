@@ -24,6 +24,7 @@ const ROUTES = {
   bossRushMenu: "boss-rush",
   talentMenu: "talents",
   cyberCoreMenu: "coeur",
+  masteryMenu: "maitrise",
   skinMenu: "skins",
   upgradeMenu: "amelioration",
   blackMarket: "marchand",

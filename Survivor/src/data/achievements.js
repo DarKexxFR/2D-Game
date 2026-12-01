@@ -2,6 +2,8 @@
 // `reward` = or gagné au déblocage, `group` = catégorie affichée dans le menu.
 
 import { BESTIARY_TYPES } from "./bestiary.js";
+import { HEROES } from "./items.js";
+import { ALL_TRIALS, MASTERY } from "./mastery.js";
 
 export const ACHIEVEMENT_GROUPS = [
   { id: "combat", name: "Combat", color: "#ff2a6d" },
@@ -11,6 +13,7 @@ export const ACHIEVEMENT_GROUPS = [
   { id: "endless", name: "Endless Pulse", color: "#ff00aa" },
   { id: "collection", name: "Collection", color: "#ffd700" },
   { id: "bestiary", name: "Bestiaire", color: "#00ff88" },
+  { id: "mastery", name: "Maîtrise", color: "#ffb347" },
 ];
 
 const a = (group, id, icon, name, description, metric, target, reward) => ({
@@ -399,5 +402,76 @@ export const ACHIEVEMENTS = [
     "bestiary",
     BESTIARY_TYPES.length,
     3000,
+  ),
+  // --- MAÎTRISE (niveaux des héros et rangs des armes, voir data/mastery.js) ---
+  a(
+    "mastery",
+    "mastery_signature",
+    "mastery",
+    "Signature",
+    `Atteindre le niveau de maîtrise ${MASTERY.hero.milestones.signature} avec un héros.`,
+    "bestMastery",
+    MASTERY.hero.milestones.signature,
+    300,
+  ),
+  a(
+    "mastery",
+    "mastery_awakening",
+    "mastery",
+    "Éveil",
+    `Atteindre le niveau de maîtrise ${MASTERY.hero.milestones.awakening} avec un héros.`,
+    "bestMastery",
+    MASTERY.hero.milestones.awakening,
+    1000,
+  ),
+  a(
+    "mastery",
+    "mastery_master",
+    "crown",
+    "Grand maître",
+    `Atteindre le niveau de maîtrise ${MASTERY.hero.milestones.master} avec un héros.`,
+    "bestMastery",
+    MASTERY.hero.milestones.master,
+    3000,
+  ),
+  a(
+    "mastery",
+    "mastery_all_signed",
+    "friends",
+    "Polyvalent",
+    "Débloquer la Signature de tous les héros.",
+    "heroesSigned",
+    Object.keys(HEROES).length,
+    2500,
+  ),
+  a(
+    "mastery",
+    "mastery_trials_5",
+    "target",
+    "Mis à l'épreuve",
+    "Réussir 5 épreuves de maîtrise.",
+    "masteryTrials",
+    5,
+    500,
+  ),
+  a(
+    "mastery",
+    "mastery_trials_all",
+    "trophy",
+    "Toutes les épreuves",
+    "Réussir toutes les épreuves de maîtrise.",
+    "masteryTrials",
+    ALL_TRIALS.length,
+    4000,
+  ),
+  a(
+    "mastery",
+    "weapon_rank_max",
+    "star",
+    "Arme de prédilection",
+    `Amener une arme au rang de maîtrise ${MASTERY.weapon.ranks.length - 1}.`,
+    "bestWeaponRank",
+    MASTERY.weapon.ranks.length - 1,
+    1500,
   ),
 ];

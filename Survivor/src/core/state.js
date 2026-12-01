@@ -171,6 +171,10 @@ export function resetPlayer(accountLevel) {
     synergy: null, // duo familier + arme actif (data/perks.js SYNERGIES)
     synergyState: { stacks: 0, until: 0, last: -1e9, tick: -1, bursts: 0 }, // systems/synergies.js
     core: null, // effets des nœuds actifs du Cœur Cybernétique (systems/cyberCore.js), ou null
+    // Maîtrise du héros et de l'arme (systems/mastery.js) : { hero, level, awaken, weapon, rank }, ou null
+    mastery: null,
+    skillUses: 0, // compétences lancées dans la partie (épreuves de maîtrise)
+    masteryEcho: 0, // Onde jumelle (éveil du Pilote) : ticks avant la seconde onde
     sideWeapons: [], // armes d'appoint de la partie { id, level, timer, angle, parts? } (systems/sideWeapons.js)
     // Cartes à effet (data/cardEffects.js, systems/cardEffects.js) : nombre de cartes prises et minuteurs
     frost: 0,
