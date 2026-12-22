@@ -1,0 +1,197 @@
+/* Pages du site (nouveautes.html, guide*.html, installer.html, en/) : texte lisible, style néon du jeu.
+   Pages générées par `npm run pages` (src/site/). Aucune police externe : la page s'affiche tout de suite. */
+
+:root {
+  color-scheme: dark;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: linear-gradient(#05010c, #1d0630) fixed;
+  color: #ddd;
+  font:
+    16px/1.65 system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    sans-serif;
+}
+a {
+  color: #00ffff;
+}
+
+/* --- En-tête --- */
+.site-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 20px;
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 14px 16px;
+}
+.site-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #fff;
+  font-weight: 900;
+  letter-spacing: 3px;
+  text-decoration: none;
+  text-shadow: 0 0 12px rgba(0, 255, 255, 0.6);
+}
+.site-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.site-nav a {
+  color: #c9c3dc;
+  text-decoration: none;
+}
+.site-nav a[aria-current="page"] {
+  color: #00ff88;
+}
+@media (hover: hover) {
+  .site-nav a:hover {
+    color: #00ffff;
+  }
+}
+
+/* --- Contenu --- */
+main {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 8px 16px 48px;
+}
+.site-crumb {
+  font-size: 13px;
+  color: #8f86a8;
+}
+.site-crumb a {
+  color: #8f86a8;
+}
+h1 {
+  margin: 10px 0 8px;
+  font-size: clamp(26px, 5vw, 38px);
+  line-height: 1.2;
+  color: #00ff88;
+  text-shadow: 0 0 16px rgba(0, 255, 136, 0.45);
+}
+h2 {
+  margin: 0 0 10px;
+  color: #ff2a6d;
+  font-size: 22px;
+}
+h3 {
+  margin: 0 0 6px;
+  color: #fff;
+  font-size: 18px;
+}
+.site-lead {
+  max-width: 760px;
+  font-size: 17px;
+  color: #e9e4f6;
+}
+.site-play {
+  display: inline-block;
+  padding: 12px 22px;
+  border: 2px solid #00ffff;
+  border-radius: 10px;
+  background: rgba(0, 255, 255, 0.1);
+  color: #fff;
+  font-weight: 900;
+  letter-spacing: 2px;
+  text-decoration: none;
+  box-shadow: 0 0 18px rgba(0, 255, 255, 0.35);
+}
+@media (hover: hover) {
+  .site-play:hover {
+    background: rgba(0, 255, 255, 0.22);
+  }
+}
+.site-section {
+  margin-top: 34px;
+}
+.site-section > ul,
+.site-section > ol {
+  padding-left: 22px;
+}
+.site-card {
+  margin: 14px 0;
+  padding: 14px 16px;
+  border: 1px solid rgba(170, 102, 255, 0.35);
+  border-radius: 12px;
+  background: rgba(20, 8, 40, 0.65);
+}
+.site-card p {
+  margin: 6px 0;
+}
+.site-card ul,
+.site-card ol {
+  margin: 6px 0;
+  padding-left: 22px;
+}
+.site-tag {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: rgba(255, 215, 0, 0.12);
+  color: #ffd700;
+  font-size: 12px;
+  font-weight: 700;
+  vertical-align: middle;
+}
+.news .site-tag {
+  margin: 0 0 4px;
+}
+.site-where {
+  color: #9a8fb5;
+  font-size: 14px;
+}
+.site-evo {
+  color: #ffb3c8;
+}
+.site-tip {
+  color: #b9f5d6;
+}
+.site-levels li b {
+  color: #00e5ff;
+}
+
+/* Icônes du jeu (mêmes tracés, voir base.css) */
+.ico {
+  display: inline-flex;
+  vertical-align: -0.15em;
+  line-height: 1;
+}
+.ico svg {
+  width: 1.1em;
+  height: 1.1em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 3px currentColor);
+}
+.ico svg .f {
+  fill: currentColor;
+  stroke: none;
+}
+
+/* --- Pied de page --- */
+.site-foot {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 20px 16px 36px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  color: #8f86a8;
+  font-size: 13px;
+  text-align: center;
+}

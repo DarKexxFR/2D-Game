@@ -189,7 +189,11 @@ la manette se débranche en pleine partie, vibrations et activation dans les **O
 
 - **Référencement** (moteurs de recherche et IA) : phrase de présentation dans le HTML de l'accueil (lisible
   sans JavaScript, affichée pendant le chargement), données structurées schema.org `VideoGame`, résumé
-  [`llms.txt`](Survivor/llms.txt), `robots.txt` et `sitemap.xml`.
+  [`llms.txt`](Survivor/llms.txt), `robots.txt` et `sitemap.xml`. Pages de contenu en HTML statique, générées
+  depuis les données du jeu par `npm run pages` : [guide du jeu](Survivor/guide.html),
+  [guide des armes](Survivor/guide-armes.html), [guide des boss](Survivor/guide-boss.html),
+  [nouveautés](Survivor/nouveautes.html), [installation](Survivor/installer.html) et une présentation en anglais
+  ([`en/`](Survivor/en/index.html), balises `hreflang`). Liens « Guide » et « Nouveautés » en bas de l'accueil.
 - **Musique** : une piste par biome (synthwave pour la Cité néon, gamme orientale pour le Désert rouge, cloches
   aériennes pour la Toundra, percussions tribales pour la Jungle, arpèges spatiaux pour la Station, rythme déphasé
   pour la Faille quantique, nappes immenses pour le Noyau stellaire), une pour les boss (dès l'alerte), une pour le
@@ -253,6 +257,7 @@ npm install
 npm run lint         # Prettier (largeur 110) + vérification de syntaxe
 npm run format       # corrige le formatage
 npm run typecheck    # types vérifiés par TypeScript sur le JavaScript (JSDoc + checkJs)
+npm run pages        # régénère les guides, nouveautés, installation et page anglaise (après un changement de données)
 npx playwright test  # tests de bout en bout, PC et mobile (Pixel 7)
 ```
 
@@ -293,6 +298,7 @@ Survivor/
 ├── legal.html            # CGU et confidentialité
 ├── bestiaire.html        # Bestiaire (wiki des ennemis, script src/bestiary/page.js)
 ├── llms.txt              # Résumé du jeu pour les IA (référencement)
+├── guide*.html, nouveautes.html, installer.html, en/ # Pages de contenu générées par `npm run pages` (src/site/)
 ├── robots.txt, sitemap.xml # Référencement : pages à explorer (stats.html exclue)
 ├── stats.html            # Statistiques des joueurs (administrateurs, voir supabase/STATISTIQUES.md)
 ├── assets/               # Logo, icônes, musiques
@@ -333,6 +339,8 @@ supabase/                 # Schéma, guides (connexion, notifications, statistiq
   effet combiné dans `src/systems/sideWeapons.js` ; la carte « Fusion » se crée seule.
 - **Une fiche du bestiaire** : obligatoire pour chaque nouvel ennemi (`src/data/bestiary.js`, vérifié par
   `tests/bestiary.spec.js`).
+- **Après un changement d'armes, de boss ou du changelog** : `npm run pages` (sinon `tests/site-pages.spec.js`
+  échoue) ; une nouvelle page = une entrée dans `buildPages` de `src/site/pages.js` et dans `sitemap.xml`.
 - **Un pouvoir** : un objet `{ name, rarity, icon, desc, max?, canApply?, apply }` dans `UPGRADES`
   (`src/data/upgrades.js`) ; `apply` donne **un niveau**, `max` vaut `POWER_RULES.maxLevel` par défaut, les
   emplacements sont gérés seuls (effets en combat dans `src/systems/cardEffects.js`, réglages dans `src/data/cardEffects.js`).

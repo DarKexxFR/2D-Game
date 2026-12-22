@@ -72,5 +72,11 @@ Le jeu est en français. Aucun téléchargement ni compte n'est nécessaire pour
 ## Liens
 
 - [Jouer à Last Pulse](https://last-pulse.com/)
+- [Guide du jeu (commandes, débuter, biomes, modes)](https://last-pulse.com/guide.html)
+- [Guide des armes (évolutions, armes d'appoint, fusions)](https://last-pulse.com/guide-armes.html)
+- [Guide des boss (vagues, attaques, astuces)](https://last-pulse.com/guide-boss.html)
+- [Nouveautés (journal des mises à jour)](https://last-pulse.com/nouveautes.html)
+- [Installer le jeu (Android, iPhone, PC)](https://last-pulse.com/installer.html)
+- [Présentation en anglais (English overview)](https://last-pulse.com/en/)
 - [Bestiaire (fiches des ennemis et des boss)](https://last-pulse.com/bestiaire.html)
 - [Conditions d'utilisation et confidentialité](https://last-pulse.com/legal.html)
