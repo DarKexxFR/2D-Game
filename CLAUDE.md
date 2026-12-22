@@ -28,6 +28,7 @@ npm start            # sert le jeu sur http://localhost:8000 (python3 http.serve
 npm run lint         # Prettier (largeur 110) + vérification de syntaxe (scripts/check-syntax.mjs)
 npm run format       # corrige le formatage
 npm run typecheck    # vérifie les types (TypeScript sur le JavaScript, via JSDoc + checkJs ; sw.js à part)
+npm run pages        # régénère les pages de contenu (guides, nouveautés, installation, en/) depuis les données
 npx playwright test  # tests de bout en bout (projets « desktop » et « mobile » Pixel 7)
 npx playwright test tests/home.spec.js --project=mobile --repeat-each=5   # traquer un test instable
 ```
@@ -117,6 +118,13 @@ Principes :
   HTML initial, lisible sans JavaScript). `Survivor/llms.txt` résume le jeu pour les IA, `robots.txt` exclut
   `stats.html`, `sitemap.xml` liste les pages. Nouveau mode ou grosse fonctionnalité = mettre à jour `llms.txt`
   et le JSON-LD (faits exacts seulement). Tests : `tests/seo.spec.js`.
+  **Pages de contenu** (`src/site/` : `layout.js` gabarit, `pages.js` contenu tiré des données ; écrites par
+  `npm run pages` = `scripts/build-pages.mjs`, qui fait tourner les modules dans Chromium) : `guide.html`,
+  `guide-armes.html`, `guide-boss.html`, `nouveautes.html`, `installer.html`, `en/index.html` (présentation
+  anglaise, `hreflang` réciproques avec `index.html` ; l'interface du jeu reste en français). HTML **généré** :
+  ignoré par Prettier, jamais modifié à la main ; `tests/site-pages.spec.js` échoue s'il n'est pas à jour, donc
+  **relancer `npm run pages` après tout changement d'armes, de boss, de biomes ou du changelog**. Nouvelle page =
+  entrée dans `buildPages` + `sitemap.xml`. Le JSON-LD de chaque page renvoie au jeu par `@id` `…/#game`.
 - **Pages légales** : `Survivor/legal.html` (CGU + confidentialité). À mettre à jour à chaque nouvelle
   donnée collectée ou nouvelle régie pub. Éditeur : pseudo DarKexxFR (site non commercial) ;
   contact choisi par le propriétaire. À repasser en version professionnelle (identité, statut)

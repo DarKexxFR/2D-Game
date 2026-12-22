@@ -1,9 +1,38 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Pages à indexer (le jeu, le bestiaire et les CGU ; stats.html est privée et exclue). -->
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<!-- Pages à indexer (le jeu, sa présentation anglaise, les guides générés par npm run pages, le bestiaire et les
+     CGU ; stats.html est privée et exclue). -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>https://last-pulse.com/</loc>
     <priority>1.0</priority>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://last-pulse.com/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://last-pulse.com/en/" />
+  </url>
+  <url>
+    <loc>https://last-pulse.com/en/</loc>
+    <priority>0.9</priority>
+    <xhtml:link rel="alternate" hreflang="fr" href="https://last-pulse.com/" />
+    <xhtml:link rel="alternate" hreflang="en" href="https://last-pulse.com/en/" />
+  </url>
+  <url>
+    <loc>https://last-pulse.com/guide.html</loc>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://last-pulse.com/guide-armes.html</loc>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://last-pulse.com/guide-boss.html</loc>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://last-pulse.com/nouveautes.html</loc>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://last-pulse.com/installer.html</loc>
+    <priority>0.6</priority>
   </url>
   <url>
     <loc>https://last-pulse.com/bestiaire.html</loc>

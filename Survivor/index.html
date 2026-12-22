@@ -18,6 +18,10 @@
     />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <link rel="canonical" href="https://last-pulse.com/" />
+    <!-- Présentation en anglais (en/index.html, générée par npm run pages) : balises réciproques -->
+    <link rel="alternate" hreflang="fr" href="https://last-pulse.com/" />
+    <link rel="alternate" hreflang="en" href="https://last-pulse.com/en/" />
+    <link rel="alternate" hreflang="x-default" href="https://last-pulse.com/" />
     <link
       rel="alternate"
       type="text/markdown"
@@ -42,6 +46,7 @@
       {
         "@context": "https://schema.org",
         "@type": "VideoGame",
+        "@id": "https://last-pulse.com/#game",
         "name": "Last Pulse",
         "url": "https://last-pulse.com/",
         "description": "Last Pulse est un jeu vidéo de survie et de stratégie de type roguelike spatial (bullet heaven) jouable gratuitement dans le navigateur web, et installable comme application (PWA). Le joueur survit à des vagues d'ennemis, affronte des boss, améliore son vaisseau et son équipement, maîtrise ses héros et ses armes, défie d'autres joueurs en duel 1v1 en ligne et survit en équipe en coop en ligne jusqu'à 4 joueurs.",
@@ -444,7 +449,11 @@
             </button>
           </nav>
           <div class="home-links">
+            <a class="home-guide" href="guide.html" target="_blank" rel="noopener">Guide</a>
+            <span aria-hidden="true">·</span>
             <a class="home-bestiary" href="bestiaire.html" target="_blank" rel="noopener">Bestiaire</a>
+            <span aria-hidden="true">·</span>
+            <a class="home-news" href="nouveautes.html" target="_blank" rel="noopener">Nouveautés</a>
             <span aria-hidden="true">·</span>
             <a class="home-legal" href="legal.html" target="_blank" rel="noopener"
               >Conditions générales · Confidentialité</a
