@@ -164,6 +164,20 @@ Principes :
   la vague 12 (`SURVIVAL` dans `config.js`) ; cœur fissuré violet `#healCorruption` près de la barre de vie
   (% au survol) et rappel dans la Pause. Objectif : même le meilleur build finit par mourir
   (vers la vague 40 ; montée `WAVE_SCALING` adoucie quand la fin est passée de 30 à 40). Mesuré avec un banc d'essai (build fixe, morts par minute selon la vague).
+- **Élites à affixes** (`data/eliteAffixes.js` réglages, `systems/eliteAffixes.js` effets, `render/eliteAffixes.js`
+  dessin) : chaque élite tire à l'apparition (`spawnEnemy`) `affixCount(vague, game.modifier.eliteAffixes)` affixes
+  (`e.affixes`, ids en données simples) ; `updateAffixes` dans `stepEnemies`, bouclier Blindé absorbé par
+  `damageEnemy` (`e.shield` / `e.maxShield`), `affixDeath` dans `killEnemy` (via `eliteKilled` : stats `eliteKills`,
+  `bestEliteAffixes`). Renforts de l'Invocateur : `summonedBy`, sans or, jamais pendant un boss. Noms dessinés près
+  du joueur, au plus `maxLabels` par image. Nouvel affixe = entrée dans `ELITE_AFFIXES` + `case` dans
+  `updateAffixes` (ou effet à la mort). Tests : `tests/elite-affixes.spec.js`.
+- **Ascension** (`data/ascension.js`, `services/ascension.js`, sélecteur `#ascensionPicker` sous JOUER, classe
+  `asc-on` de `#homePlay`) : 10 paliers cumulés par-dessus Cauchemar, survie normale seulement (`game.ascension`,
+  `account.ascension`). `applyAscension` ajoute au modificateur de Cauchemar les `mod` des paliers (clés
+  `ASCENSION.additive` ajoutées, les autres multipliées ; `healMult` lu par `applyModifierToPlayer`, `bossHealth` par
+  `spawnEnemy`). Palier 1 ouvert à `nightmareWave` ≥ `clearWave` (20), palier N+1 quand la statistique
+  `ascensionCleared` atteint N (`recordNightmareWave` de `systems/spawner.js`). Scores dans le classement Cauchemar
+  (aucun changement Supabase). Tests : `tests/ascension.spec.js`.
 - **Succès** : `data/achievements.js` (catégorie, statistique suivie, seuil, or gagné) ; les statistiques
   se mettent à jour via `addStat` / `recordBest` / `recordKill` de `services/achievements.js`.
 - **Menus** : en-tête commun `.menu-head` (titre, sous-titre `.menu-sub`, `.gold-pill`) et
@@ -534,6 +548,19 @@ Principes :
   par `awakening(heroId)`. Niveau 10 = traînée exclusive `laurels` (`mastery: true` dans `data/skins.js`, jamais en
   vente). **Nouveau héros = sa Signature, son Éveil et 3 épreuves** (`tests/mastery.spec.js`). Succès du groupe
   « Maîtrise » (`bestMastery`, `heroesSigned`, `masteryTrials`, `bestWeaponRank`).
+- **Myriade** (héros `swarm`, passif `passive: "swarm"` lu par `applyHero`) : essaim de drones dans `player.swarm`
+  (`systems/swarm.js`, réglages `data/swarm.js`, dessin `render/swarm.js` en tirs alliés). `updateSwarm` appelé par
+  `updateSkills` (donc par membre en coop), `onSwarmKill` par `killEnemy`, dégâts source `swarm` (« Essaim » en fin de
+  partie). Compétence `swarmSurge` (Déferlante) ; ★3 Couvée (`hatchSwarm` après `applyPerks`). Coque `hive`.
+- **Profil du joueur** (`ui/profileMenu.js`, `css/profile.css`, `#modal=profil`, bouton `#btnProfile` = niveau du
+  compte de l'accueil) : `profileData()` lit les statistiques des succès (dont `playSeconds`, ajoutée par
+  `recordCompletedRun`), le bestiaire, la maîtrise et l'ELO connu. Tests : `tests/profile.spec.js`.
+- **Accessibilité** (`services/accessibility.js`, carte « Accessibilité » des Options, réglages `reduceFlashes`,
+  `screenShake`, `colorblind`, `enemyShotOutline`) : `shakeScale()` / `flashScale()` lus par `render/renderer.js`,
+  aberration coupée par `reduceFlashes()` dans `render/postFx.js`, filtres SVG `#cb-…` de `index.html` posés sur
+  `#gameCanvas` par la classe `cb-<mode>` du `<body>` (`css/fx.css`), contour des tirs ennemis dans
+  `render/entities.js`. Toute nouvelle secousse passe par `game.screenShake`, tout flash par `flashScreen`.
+  Tests : `tests/accessibility.spec.js`.
 - **Événements du week-end** (`data/weekendEvents.js`, `services/weekendEvent.js`) : samedi et dimanche (heure
   locale), un événement par semaine à tour de rôle (`eventOfWeek`, numéro de semaine). Multiplicateurs `gold`,
   `accountXp`, `seasonXp` sur les récompenses du compte seulement (`payRunRewards` de `main.js`, `bonus` de
@@ -619,7 +646,9 @@ reprise d'une partie interrompue, anomalies de biome (verglas, tourelles piratab
 tous les modèles redessinés (coques de skin, 20 boss, ennemis, familiers), 10 emplacements de pouvoir et 14 fusions de pouvoirs,
 110 icônes faites main dans Figma, qualité AUTO et moteur allégé (grille fine, plus de mise en page forcée), défi entre amis
 (code + lien avec le score à battre), événements du week-end, maîtrise des héros et des armes (Signature, Éveil des
-compétences, 24 épreuves, rangs d'armes).
+compétences, 24 épreuves, rangs d'armes), élites à affixes (8 affixes), 10 paliers d'Ascension après Cauchemar,
+héroïne Myriade (essaim de drones), profil du joueur, options d'accessibilité (flashs, secousses, daltonisme, tirs
+ennemis cerclés).
 
 Pubs : régie choisie = AdSense H5 Games Ads (adaptateur prêt, en attente de l'accord de Google, voir `PUBS.md`).
 

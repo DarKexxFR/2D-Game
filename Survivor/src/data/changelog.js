@@ -10,6 +10,43 @@
  */
 export const CHANGELOG = [
   {
+    id: "2026-12-ascension",
+    date: "Décembre 2026",
+    title: "Élites à affixes, Ascension et Myriade",
+    items: [
+      {
+        icon: "sparkle",
+        color: "#ffd700",
+        title: "Élites à affixes",
+        text: "Les élites tirent désormais 1 à 3 pouvoirs parmi 8 : Rapide, Régénérant, Blindé, Explosif, Givrant, Invocateur, Mortier et Instable. Leur nom s'affiche au-dessus d'eux, et chaque affixe augmente leur butin.",
+      },
+      {
+        icon: "ascension",
+        color: "#ff9f1c",
+        title: "Paliers d'Ascension",
+        text: "Atteignez la vague 20 en Cauchemar pour ouvrir l'Ascension : 10 paliers qui s'ajoutent les uns aux autres, chacun avec une contrainte de plus et +12 % d'XP et d'or. Choix du palier sous le bouton JOUER.",
+      },
+      {
+        icon: "swarm",
+        color: "#c6ff3d",
+        title: "Nouvelle héroïne : Myriade",
+        text: "Une invocatrice escortée d'un essaim de drones qui grossit toutes les 60 éliminations. Sa compétence, Déferlante, lâche une nuée de missiles et met l'essaim en frénésie. Avec sa Signature, son Éveil et 3 épreuves.",
+      },
+      {
+        icon: "user",
+        color: "#00ffff",
+        title: "Profil du joueur",
+        text: "Touchez votre niveau sur l'accueil : records, temps de jeu, éliminations, collection et favoris en un seul écran.",
+      },
+      {
+        icon: "accessibility",
+        color: "#00ff88",
+        title: "Accessibilité",
+        text: "Nouvelles options : moins de flashs, secousses de l'écran réglables, filtres pour les daltoniens et contour blanc autour des tirs ennemis. Six nouveaux succès.",
+      },
+    ],
+  },
+  {
     id: "2026-12-maitrise",
     date: "Décembre 2026",
     title: "Maîtrise des héros et des armes",

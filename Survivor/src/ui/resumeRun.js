@@ -3,6 +3,7 @@
 
 import { DIFFICULTIES } from "../config.js";
 import { HEROES } from "../data/items.js";
+import { romanLevel } from "../data/ascension.js";
 import { savedRun } from "../services/runSave.js";
 import { $, setClass, setText } from "./dom.js";
 
@@ -15,6 +16,7 @@ export function resumeInfo(meta) {
   if (MODE_NAMES[meta.mode]) parts.push(MODE_NAMES[meta.mode]);
   else if (meta.difficulty && meta.difficulty !== "normal")
     parts.push(DIFFICULTIES[meta.difficulty]?.name ?? meta.difficulty);
+  if (meta.ascension > 0) parts.push(`Ascension ${romanLevel(meta.ascension)}`);
   const hero = HEROES[meta.hero]?.name;
   if (hero) parts.push(hero);
   parts.push(`${Math.max(1, Math.round(meta.seconds / 60))} min`);

@@ -75,6 +75,7 @@ export function runMeta(mode) {
   return {
     mode,
     difficulty: game.difficulty,
+    ascension: game.ascension || 0,
     wave: game.rush ? game.rush.defeated : game.wave,
     level: player.level,
     seconds: Math.floor(game.time / 1000),

@@ -110,6 +110,7 @@ export const PERKS = {
   engineer: { name: "Usine", desc: "La compétence pose 3 tourelles au lieu de 2.", turrets: 3 },
   spectre: { name: "Faim du vide", desc: "La Nova du vide soigne deux fois plus.", heal: 2 },
   seraph: { name: "Ailes de lumière", desc: "Chaque dash soigne 3 % des PV max.", heal: 0.03 },
+  swarm: { name: "Couvée", desc: "L'essaim commence avec 2 drones de plus.", drones: 2 },
 
   // --- Familiers ---
   drone: { name: "Double canon", desc: "Le drone tire deux lasers.", shots: 2 },

@@ -47,6 +47,8 @@ export function setLabel(node, text, name, { before = false, color } = {}) {
 export function hydrateIcons(root = document) {
   for (const i of root.querySelectorAll(/** @type {"i"} */ ("i[data-icon]"))) {
     const ico = icon(i.dataset.icon, i.dataset.color);
+    // Classes posées dans le HTML gardées (ex. .diff-lock : le cadenas de Cauchemar ne se cache qu'avec elle)
+    if (i.classList.length) ico.classList.add(...i.classList);
     i.replaceWith(ico);
   }
 }

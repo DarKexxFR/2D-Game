@@ -23,6 +23,7 @@ import { knockEnemy } from "./knockback.js";
 import { aim, enrage, fireEnemyProjectile, nextAttack, orphaned } from "./bosses/kit.js";
 import { BOSS_MODULES } from "./bosses/index.js";
 import { updateFuser, updateNova, updatePhaser, updateReplicator } from "./riftFoes.js";
+import { updateAffixes } from "./eliteAffixes.js";
 
 const CONTACT_DAMAGE_COOLDOWN = 500; // ms
 
@@ -89,6 +90,7 @@ function stepEnemies(count, only) {
     const d = dist(player.worldX, player.worldY, e.x, e.y);
     MOB_BEHAVIORS[e.type]?.(e, d);
     if (e.dead) continue; // une Nova a pu exploser
+    if (e.affixes?.length) updateAffixes(e, d); // élites : pouvoirs tirés à l'apparition
     if (e.rooted > 0)
       e.rooted--; // boss en pleine attaque : il ne se déplace pas
     else moveEnemy(e, d);

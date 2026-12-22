@@ -58,6 +58,11 @@ la manette se débranche en pleine partie, vibrations et activation dans les **O
   **Déphaseur** qui devient intouchable par moments, **Réplicateur** qui se copie, **Fusionneurs** qui s'unissent
   en un plus fort, **Nova** qui charge puis explose...). Élites dès la vague 8, difficulté qui devient
   exponentielle après la vague 10 (réglée pour qu'un très bon build tienne jusqu'à la vague 40).
+- **Élites à affixes** (`src/data/eliteAffixes.js`) : chaque élite tire 1 affixe (2 dès la vague 20, 3 dès la
+  vague 32) parmi 8 : **Rapide**, **Régénérant** (se soigne s'il n'est plus touché), **Blindé** (bouclier qui se
+  recharge), **Explosif** (zone annoncée à sa mort), **Givrant** (aura qui ralentit), **Invocateur** (renforts
+  sans or), **Mortier** (couronne de tirs) et **Instable** (se téléporte près du joueur). Couleurs des affixes
+  autour de l'élite, noms au-dessus quand il est proche ; +25 % de butin par affixe.
 - **Boss** à attaques annoncées (zones, lasers, ondes de choc) et phase de furie : Roi Slime, Titan de l'orage,
   Sentinelle prismatique, Kraken, Jumeaux de feu et de glace, Colosse de givre, Faucheur du vide... Pendant un
   boss l'arène se resserre et les petits ennemis disparaissent ; les boss ne peuvent pas être repoussés.
@@ -110,6 +115,8 @@ la manette se débranche en pleine partie, vibrations et activation dans les **O
   fin) ont un style néon commun.
 - **Tirs alliés lisibles** : un curseur dans les Options (20 à 100 %) rend les tirs du joueur plus transparents ;
   tirs ennemis et attaques de boss restent à 100 %.
+- **Accessibilité** (Options) : moins de flashs (flashs atténués, sans aberration), secousses de l'écran de 0 à
+  100 %, filtres pour les daltoniens (protanopie, deutéranopie, tritanopie) et contour blanc des tirs ennemis.
 - **Renaissance** : Seconde chance, Phénix ou pub déclenchent une onde de choc autour du vaisseau.
 - **Fin de partie** : statistiques détaillées, build en icônes, **ralenti de la mort** (« REVOIR MA MORT », avec « TUÉ PAR » et REJOUER sans attendre la fin)
   et **carte de score à partager** (image 1080×1350 avec vague, build et coupable, à partager depuis le
@@ -118,6 +125,10 @@ la manette se débranche en pleine partie, vibrations et activation dans les **O
 **Modes**
 
 - Survie en **Facile / Normal / Cauchemar** (Cauchemar débloqué à la vague 10, classement à part).
+- **Ascension** (`src/data/ascension.js`) : atteindre la vague 20 en Cauchemar ouvre le palier I, la vague 20 au
+  palier N ouvre le palier N+1, jusqu'à X. Les paliers se cumulent (plus d'ennemis, élites avec un affixe de plus,
+  soins réduits, boss plus résistants...) et chacun donne +12 % d'XP et d'or. Sélecteur sous JOUER quand
+  Cauchemar est choisi ; scores dans le classement Cauchemar ; 3 succès.
 - **Défi du jour** (même partie pour tout le monde), **Boss Rush**.
 - **Défi entre amis** (depuis l'écran du Défi du jour) : un code de 6 caractères donne la même partie à tous
   (héros, arme, modificateur et hasard imposés) ; le lien partagé (`#defi=CODE`) emporte le score à battre et
@@ -146,12 +157,20 @@ la manette se débranche en pleine partie, vibrations et activation dans les **O
 - **Cœur Cybernétique** (écran Talents, débloqué au niveau de compte 20 ou après la vague 30) : 4 branches de 3
   passifs achetés une fois avec de l'or, au plus 3 actifs à la fois (ex. tir manuel +25 % de dégâts, arme
   d'appoint au départ contre -20 % d'or, sanctuaires maudits tenus en 3 s).
+- **Myriade**, héroïne invocatrice (`src/systems/swarm.js`) : un essaim de drones l'escorte (2 au départ, un de
+  plus toutes les 60 éliminations, 6 au plus) et fonce sur les ennemis proches. Compétence **Déferlante** : 10
+  missiles à tête chercheuse et l'essaim en frénésie. Effet ★3 Couvée, Signature Esprit de ruche, Éveil Reine de
+  la ruche et 3 épreuves.
+- **Profil du joueur** (toucher le niveau du compte sur l'accueil, `#modal=profil`) : records (vague, niveau,
+  combo, Cauchemar, Ascension, Endless, Boss Rush), carrière (parties, temps de jeu, éliminations, boss, élites,
+  coffres), collection (succès, bestiaire, héros, armes) et favoris (héros et arme les plus maîtrisés, ennemi le
+  plus éliminé).
 - **Maîtrise des héros et des armes** (bouton MAÎTRISE de l'accueil) : chaque partie terminée (sauf duel) donne
   de l'XP de maîtrise au héros joué et à l'arme équipée. 10 niveaux par héros (+1 % de dégâts par niveau et de
   l'or) avec trois paliers : **Signature** (niveau 3, passif propre au héros), **Éveil** (niveau 6, variante de sa
   compétence, activable ou non : Onde jumelle, Clones explosifs, Faille sismique, Comète, Bordée, Tourelles lourdes,
-  Faim du vide, Jugement final) et **Maître** (niveau 10, titre et traînée exclusive Lauriers). 3 **épreuves** par
-  héros (24 en tout : vague, boss, éliminations, compétences, niveau, Cauchemar) rapportent de l'XP en plus. 5 rangs
+  Faim du vide, Jugement final, Reine de la ruche) et **Maître** (niveau 10, titre et traînée exclusive Lauriers). 3 **épreuves** par
+  héros (27 en tout : vague, boss, éliminations, compétences, niveau, Cauchemar) rapportent de l'XP en plus. 5 rangs
   par arme (+2 % de dégâts par rang). Bonus jamais appliqués en défi du jour ni en défi entre amis ; 7 succès dédiés.
 - **Événements du week-end** : chaque samedi et dimanche (heure locale), un bonus de récompenses qui change
   chaque semaine (Ruée vers l'or, Week-end d'entraînement, Week-end de saison, Grand week-end), annoncé sur

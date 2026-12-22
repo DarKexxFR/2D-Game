@@ -2,6 +2,7 @@
 // Chaque succès suit une statistique (`metric`) ; le débloquer rapporte de l'or.
 
 import { emit } from "../core/events.js";
+import { game } from "../core/state.js";
 import { ACHIEVEMENTS } from "../data/achievements.js";
 import { recordBestiaryKill } from "./bestiary.js";
 import { trackQuest, trackQuestBest } from "./quests.js";
@@ -81,6 +82,8 @@ export function recordPlayerLevel(level) {
 
 export function recordCompletedRun() {
   stats().runs = statValue("runs") + 1;
+  // Temps de jeu cumulé (profil du joueur) : durée de la partie en secondes de jeu, pauses exclues
+  stats().playSeconds = statValue("playSeconds") + Math.floor(game.time / 1000);
   trackQuest("runs");
   checkAchievements();
   saveAccount();

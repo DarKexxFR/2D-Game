@@ -504,6 +504,59 @@ const DESIGNS = {
       c.setLineDash([]);
     },
   },
+  /** Myriade : vaisseau-ruche en croissant, alvéoles hexagonales, baies de lancement, drones en veille. */
+  hive: {
+    engines: [
+      [-0.62, -0.42, 0.1],
+      [-0.62, 0.42, 0.1],
+      [-0.75, 0, 0.12],
+    ],
+    body(c, r, color) {
+      // Deux pinces avant (le croissant) qui encadrent la baie de lancement
+      for (const s of [-1, 1]) {
+        plate(
+          c,
+          [
+            [1.2 * r, 0.22 * s * r],
+            [0.55 * r, 0.95 * s * r],
+            [-0.5 * r, 0.75 * s * r],
+            [-0.2 * r, 0.32 * s * r],
+            [0.65 * r, 0.3 * s * r],
+          ],
+          color,
+          2,
+          10,
+        );
+        light(c, 1.12 * r, 0.26 * s * r, r * 0.08, CYAN);
+      }
+      // Alvéoles : trois hexagones en triangle au cœur de la coque
+      const hexAt = (cx, cy, h) =>
+        Array.from({ length: 6 }, (_, k) => [
+          cx + Math.cos((k * TAU) / 6) * h,
+          cy + Math.sin((k * TAU) / 6) * h,
+        ]);
+      for (const [cx, cy] of [
+        [-0.05, -0.28],
+        [-0.05, 0.28],
+        [-0.42, 0],
+      ]) {
+        plate(c, hexAt(cx * r, cy * r, r * 0.24), GOLD, 1.3, 0);
+      }
+      cockpit(c, 0.3 * r, 0, r * 0.22, r * 0.13, color);
+    },
+    live(c, r, color, now) {
+      // Trois drones en veille qui tournent dans la baie avant
+      c.fillStyle = color;
+      for (let i = 0; i < 3; i++) {
+        const a = now / 380 + (i * TAU) / 3;
+        const x = (0.78 + Math.cos(a) * 0.16) * r;
+        const y = Math.sin(a) * 0.16 * r;
+        c.beginPath();
+        c.arc(x, y, r * 0.06, 0, TAU);
+        c.fill();
+      }
+    },
+  },
   // Coques des skins (data/skins.js) : boutique et passe de saison
   ...SKIN_DESIGNS,
 };

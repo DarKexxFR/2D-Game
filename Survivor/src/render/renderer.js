@@ -24,6 +24,7 @@ import { rival } from "../systems/versusOnline.js";
 import { versus } from "../systems/versus.js";
 import { CARD_EFFECTS } from "../data/cardEffects.js";
 import { applyPostFx } from "./postFx.js";
+import { flashScale, shakeScale } from "../services/accessibility.js";
 
 export { renderMenuBackground } from "./menuScene.js";
 
@@ -40,7 +41,8 @@ export function render() {
 /** Une partie, dans la vue courante (l'écran entier, ou sa moitié en duel sur un écran). */
 function drawScene(now) {
   ctx.save();
-  ctx.translate((Math.random() - 0.5) * game.screenShake, (Math.random() - 0.5) * game.screenShake);
+  const shake = game.screenShake * shakeScale(); // Options > Accessibilité
+  ctx.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
   drawGrid();
 
   // Tout ce qui suit est dessiné directement en coordonnées monde.
@@ -73,7 +75,7 @@ function drawScene(now) {
   ctx.restore();
 
   if (game.flash) {
-    ctx.globalAlpha = game.flash.alpha;
+    ctx.globalAlpha = game.flash.alpha * flashScale();
     ctx.fillStyle = game.flash.color;
     ctx.fillRect(0, 0, view.width, view.height);
     ctx.globalAlpha = 1;

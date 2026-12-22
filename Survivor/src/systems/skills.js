@@ -19,6 +19,7 @@ import {
 } from "./effects.js";
 import { knockEnemy, pullEnemy } from "./knockback.js";
 import { awakening } from "./mastery.js";
+import { swarmSurge, updateSwarm } from "./swarm.js";
 
 export const SKILLS = {
   shockwave: { name: "Onde de choc", activate: shockwave },
@@ -29,6 +30,7 @@ export const SKILLS = {
   turrets: { name: "Tourelles", activate: turrets },
   voidNova: { name: "Nova du vide", activate: voidNova },
   judgment: { name: "Jugement céleste", activate: judgment },
+  swarmSurge: { name: "Déferlante", activate: swarmSurge },
 };
 
 export function heroSkill() {
@@ -51,6 +53,7 @@ export function updateSkills() {
   updateClones();
   updateMeteors();
   updateTurrets();
+  updateSwarm(); // essaim de la Myriade (passif du héros)
 }
 
 /** Ennemis dans un rayon autour d'un point (copie : on peut les tuer pendant le parcours). */

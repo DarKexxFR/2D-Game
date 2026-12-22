@@ -12,6 +12,7 @@ import { logEvent } from "../services/diagnostics.js";
 import { onSettingsChange } from "../services/settings.js";
 import { versus } from "../systems/versus.js";
 import { fxEnabled } from "./fxFlags.js";
+import { reduceFlashes } from "../services/accessibility.js";
 
 const BLOOM = VISUAL_FX.bloom;
 const CHROMA = VISUAL_FX.chroma;
@@ -46,7 +47,7 @@ export function bloomSuspended() {
 /** À appeler une fois l'image de la partie dessinée. */
 export function applyPostFx() {
   const bloom = fxEnabled("fxBloom") && !bloomCost.suspended;
-  const chroma = fxEnabled("fxChroma") && game.chroma > 0 && !versus.split;
+  const chroma = fxEnabled("fxChroma") && game.chroma > 0 && !versus.split && !reduceFlashes();
   if (!bloom && !chroma) return;
   ctx.save();
   ctx.setTransform(1, 0, 0, 1, 0, 0); // pixels réels du canvas

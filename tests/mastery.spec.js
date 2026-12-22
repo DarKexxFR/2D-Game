@@ -190,7 +190,10 @@ test("écran Maîtrise : héros, détail, épreuves, armes ; accueil", async ({ 
   await page.goto("/");
   await expect(page.locator("#homeHeroMastery")).toHaveText("MAÎTRISE 3 · INITIÉ");
   await page.locator("#btnMastery").click();
-  await expect(page.locator(".mastery-hero")).toHaveCount(8);
+  const heroCount = await page.evaluate(
+    async () => Object.keys((await import("/src/data/items.js")).HEROES).length,
+  );
+  await expect(page.locator(".mastery-hero")).toHaveCount(heroCount);
   await expect(page.locator(".mastery-hero.selected")).toHaveAttribute("data-hero", "pilot");
   await expect(page.locator(".mastery-detail")).toContainText("POLYVALENCE".toLowerCase(), {
     ignoreCase: true,

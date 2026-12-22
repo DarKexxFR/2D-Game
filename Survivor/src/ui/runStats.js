@@ -46,6 +46,8 @@ function sourceName(source) {
       return "Dash explosif";
     case "station":
       return "Tourelles piratées";
+    case "swarm":
+      return "Essaim";
     default:
       return SIDE_WEAPONS[source] ? sideName(source, player) : "Autres";
   }

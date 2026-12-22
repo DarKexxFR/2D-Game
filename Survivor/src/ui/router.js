@@ -25,6 +25,7 @@ const ROUTES = {
   talentMenu: "talents",
   cyberCoreMenu: "coeur",
   masteryMenu: "maitrise",
+  profileMenu: "profil",
   skinMenu: "skins",
   upgradeMenu: "amelioration",
   blackMarket: "marchand",

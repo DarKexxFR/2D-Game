@@ -7,6 +7,8 @@ import { TALENTS } from "../data/talents.js";
 import { getDailyBest } from "../services/daily.js";
 import { getEquipped } from "../services/inventory.js";
 import { isDifficultyUnlocked, selectedDifficulty, setDifficulty } from "../services/difficulty.js";
+import { MAX_ASCENSION, selectedAscension, setAscension, unlockedAscension } from "../services/ascension.js";
+import { ASCENSION, romanLevel } from "../data/ascension.js";
 import { getWeeklyQuests } from "../services/quests.js";
 import { account, loadPseudo, savePseudo } from "../services/storage.js";
 import { $, setClass, setText, setWidth } from "./dom.js";
@@ -43,6 +45,8 @@ export function initMainMenu({ onPlay }) {
   for (const btn of document.querySelectorAll(/** @type {"button"} */ (".diff-btn"))) {
     btn.addEventListener("click", () => pickDifficulty(btn.dataset.diff));
   }
+  $("btnAscDown").addEventListener("click", () => stepAscension(-1));
+  $("btnAscUp").addEventListener("click", () => stepAscension(1));
   $("btnShop").addEventListener("click", () => showScreen("shopMenu"));
   $("btnLeaderboard").addEventListener("click", openLeaderboard);
   $("btnInventory").addEventListener("click", openInventory);
@@ -144,4 +148,31 @@ function refreshDifficulty() {
   const d = DIFFICULTIES[hint || current];
   setText("difficultyHint", hint ? `Atteins la vague ${d.unlockWave} pour débloquer ${d.name}` : d.desc);
   $("difficultyHint").style.color = hint ? "#ff2a6d" : "";
+  refreshAscension(!hint && current === ASCENSION.difficulty);
+}
+
+// --- ASCENSION (paliers par-dessus Cauchemar, data/ascension.js) ---
+
+function stepAscension(delta) {
+  setAscension(selectedAscension() + delta);
+  refreshDifficulty();
+}
+
+/** Sélecteur de palier, à la place de l'indice quand Cauchemar est choisi et qu'un palier est ouvert. */
+function refreshAscension(show) {
+  const unlocked = unlockedAscension();
+  setClass("homePlay", "asc-on", show && unlocked > 0);
+  if (!show || !unlocked) return;
+  const level = selectedAscension();
+  /** @type {HTMLButtonElement} */ ($("btnAscDown")).disabled = level <= 0;
+  /** @type {HTMLButtonElement} */ ($("btnAscUp")).disabled = level >= unlocked;
+  const step = ASCENSION.levels[level - 1];
+  const reward = Math.round(level * ASCENSION.rewardPerLevel * 100);
+  setText("ascensionLevel", level ? `ASCENSION ${romanLevel(level)} · XP ET OR +${reward} %` : "ASCENSION 0");
+  setText(
+    "ascensionRule",
+    level
+      ? `+ ${step.name} : ${step.desc}`
+      : `Palier ${romanLevel(unlocked)} sur ${romanLevel(MAX_ASCENSION)} ouvert : monte d'un cran`,
+  );
 }

@@ -106,6 +106,7 @@
     <link rel="stylesheet" href="css/gamepad.css" />
     <link rel="stylesheet" href="css/skins.css" />
     <link rel="stylesheet" href="css/mastery.css" />
+    <link rel="stylesheet" href="css/profile.css" />
     <link rel="stylesheet" href="css/app.css" />
     <link rel="stylesheet" href="css/touch.css" />
   </head>
@@ -147,6 +148,27 @@
       <canvas id="gameCanvas"></canvas>
       <!-- Vignette et lignes d'écran par-dessus le canvas (Options > Écran rétro, css/fx.css) -->
       <div id="crtOverlay" class="crt-overlay" aria-hidden="true"></div>
+      <!-- Filtres pour les daltoniens (Options > Accessibilité, services/accessibility.js) -->
+      <svg class="cb-filters" aria-hidden="true" width="0" height="0">
+        <filter id="cb-protanopia" color-interpolation-filters="linearRGB">
+          <feColorMatrix
+            type="matrix"
+            values="1 0 0 0 0  -0.255 1.255 0 0 0  0.303 -0.545 1.242 0 0  0 0 0 1 0"
+          />
+        </filter>
+        <filter id="cb-deuteranopia" color-interpolation-filters="linearRGB">
+          <feColorMatrix
+            type="matrix"
+            values="1 0 0 0 0  -0.438 1.438 0 0 0  0.262 -0.562 1.3 0 0  0 0 0 1 0"
+          />
+        </filter>
+        <filter id="cb-tritanopia" color-interpolation-filters="linearRGB">
+          <feColorMatrix
+            type="matrix"
+            values="1 0 0 0 0  0.035 1.532 -0.567 0 0  0.035 -0.51 1.475 0 0  0 0 0 1 0"
+          />
+        </filter>
+      </svg>
       <!-- Visible seulement pendant « Revoir ma mort » (ui/gameOverScreen.js) -->
       <button id="btnKillCamReplay" class="kill-cam-replay"><i data-icon="repeat"></i> REJOUER</button>
 
@@ -287,7 +309,9 @@
         <div class="home">
           <header class="home-top">
             <div class="home-profile">
-              <div class="home-level" title="Niveau du compte"><span id="acLvlDisplay">1</span></div>
+              <button id="btnProfile" class="home-level" title="Mon profil" aria-label="Mon profil">
+                <span id="acLvlDisplay">1</span>
+              </button>
               <div class="home-id">
                 <div class="ac-bar-bg"><div class="ac-bar-fill" id="acBarFill"></div></div>
                 <span id="acXpDisplay" class="home-xp">0/1000 XP</span>
@@ -400,6 +424,13 @@
               </button>
             </div>
             <small id="difficultyHint" class="diff-hint"></small>
+            <div id="ascensionPicker" class="asc-picker" role="group" aria-label="Palier d'Ascension">
+              <button id="btnAscDown" class="asc-step" aria-label="Palier d'Ascension précédent">‹</button>
+              <span class="asc-label"
+                ><b id="ascensionLevel">ASCENSION</b><small id="ascensionRule"></small
+              ></span>
+              <button id="btnAscUp" class="asc-step" aria-label="Palier d'Ascension suivant">›</button>
+            </div>
           </div>
 
           <nav class="home-dock">
@@ -559,6 +590,31 @@
           <div id="masteryWeapons" class="mastery-weapons"></div>
         </div>
         <button id="btnMasteryBack" class="secondary mt-15">RETOUR</button>
+      </div>
+
+      <!-- ===== PROFIL DU JOUEUR ===== -->
+      <div id="profileMenu" class="menu-overlay menu-wide">
+        <div class="menu-head">
+          <h2>PROFIL</h2>
+          <p class="menu-sub">Toute ta progression dans Last Pulse</p>
+        </div>
+        <div class="profile-id">
+          <div class="profile-level"><span id="profileLevel">1</span></div>
+          <div class="profile-who">
+            <b id="profileName">Pilote</b>
+            <small>Niveau du compte</small>
+          </div>
+          <div id="profileRank" class="profile-rank"></div>
+        </div>
+        <h3 class="profile-title">Records</h3>
+        <div id="profileRecords" class="profile-grid"></div>
+        <h3 class="profile-title">Carrière</h3>
+        <div id="profileCareer" class="profile-grid"></div>
+        <h3 class="profile-title">Collection</h3>
+        <div id="profileCollection" class="profile-collection"></div>
+        <h3 class="profile-title">Favoris</h3>
+        <div id="profileFavorites" class="profile-favs"></div>
+        <button id="btnProfileBack" class="secondary mt-15">RETOUR</button>
       </div>
 
       <!-- ===== SKINS ===== -->
@@ -855,6 +911,37 @@
               <p class="option-hint">
                 Rend tes tirs plus transparents. Tirs ennemis et attaques de boss restent nets.
               </p>
+            </div>
+          </section>
+
+          <section class="opt-card">
+            <h3 class="opt-title"><i data-icon="accessibility"></i> Accessibilité</h3>
+            <div class="option-row">
+              <span><i data-icon="bolt"></i> Moins de flashs</span>
+              <button id="optReduceFlashes" class="toggle-btn"></button>
+              <p class="option-hint">Flashs de l'écran atténués et aberration aux chocs coupée.</p>
+            </div>
+            <div class="option-row">
+              <label for="optShake"><i data-icon="vibrate"></i> Secousses</label>
+              <input type="range" id="optShake" min="0" max="100" step="10" />
+              <span id="optShakeValue" class="option-value"></span>
+            </div>
+            <div class="option-row option-quality">
+              <span><i data-icon="eye"></i> Daltonisme</span>
+              <div class="segmented" id="optColorblind">
+                <button data-cb="off">NON</button>
+                <button data-cb="protanopia">PROTAN</button>
+                <button data-cb="deuteranopia">DEUTÉRAN</button>
+                <button data-cb="tritanopia">TRITAN</button>
+              </div>
+              <p class="option-hint">
+                Renforce les couleurs difficiles à distinguer (rouge / vert, ou bleu / jaune pour Tritan).
+              </p>
+            </div>
+            <div class="option-row">
+              <span><i data-icon="target"></i> Tirs ennemis cerclés</span>
+              <button id="optShotOutline" class="toggle-btn"></button>
+              <p class="option-hint">Un contour blanc rend les tirs ennemis visibles sur tous les fonds.</p>
             </div>
           </section>
 

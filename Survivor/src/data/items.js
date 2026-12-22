@@ -382,6 +382,17 @@ export const HEROES = {
     skill: "judgment",
     color: "#fff0b3",
   },
+  swarm: {
+    name: "Myriade",
+    icon: "swarm",
+    rarity: "legendary",
+    desc: "Invocatrice : un essaim de drones l'escorte et grossit à chaque élimination. Lâche une déferlante de missiles.",
+    stats: { health: -10, speed: 0.05, fireRate: -0.1 },
+    passive: "swarm", // essaim de drones (systems/swarm.js)
+    hull: "hive",
+    skill: "swarmSurge",
+    color: "#c6ff3d",
+  },
 };
 
 // --- FAMILIERS : compagnon qui suit le joueur ---
