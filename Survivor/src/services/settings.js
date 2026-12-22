@@ -19,6 +19,11 @@ const DEFAULTS = {
   keyBindings: null, // touches personnalisées { action: [touches] } (voir core/input.js), null = défaut
   gamepad: true, // manette prise en compte (Options)
   padVibration: true, // vibrations de la manette (Options)
+  // Accessibilité (services/accessibility.js)
+  reduceFlashes: false, // flashs plein écran atténués, sans aberration chromatique
+  screenShake: 1, // intensité des secousses de l'écran, de 0 à 1
+  colorblind: "off", // filtre daltonien : off | protanopia | deuteranopia | tritanopia
+  enemyShotOutline: false, // contour blanc autour des tirs ennemis
 };
 
 export const settings = { ...DEFAULTS };

@@ -30,3 +30,19 @@ body.fx-crt .crt-overlay {
   opacity: 0.45;
   cursor: not-allowed;
 }
+
+/* --- Filtres pour les daltoniens (Options > Accessibilité, services/accessibility.js) --- */
+.cb-filters {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+body.cb-protanopia #gameCanvas {
+  filter: url(#cb-protanopia);
+}
+body.cb-deuteranopia #gameCanvas {
+  filter: url(#cb-deuteranopia);
+}
+body.cb-tritanopia #gameCanvas {
+  filter: url(#cb-tritanopia);
+}

@@ -21,6 +21,7 @@ import { drawPetParts } from "./petParts.js";
 import { party } from "../systems/party.js";
 import { beginEliteLabels, drawElite } from "./eliteAffixes.js";
 import { drawSwarm } from "./swarm.js";
+import { outlineEnemyShots } from "../services/accessibility.js";
 
 const TAU = Math.PI * 2;
 const HIT_FLASH = VISUAL_FX.hitFlash;
@@ -1004,8 +1005,10 @@ export function drawProjectiles() {
     ctx.globalCompositeOperation = "source-over";
   }
   ctx.globalAlpha = 1;
+  const outline = outlineEnemyShots(); // Options > Accessibilité : contour blanc des tirs ennemis
   for (const p of world.enemyProjectiles) {
     if (p.dead || !isOnScreen(p.x, p.y, p.size)) continue; // effacés par une renaissance
+    if (outline) strokeCircle(p.x, p.y, p.size + 3, "#ffffff", 2);
     if (p.scythe) {
       drawSprite(ctx, getSprite("scythe", roundSize(p.size), p.color), p.x, p.y, performance.now() / 50);
       continue;

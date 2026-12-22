@@ -13,6 +13,7 @@ import { journalText } from "../services/diagnostics.js";
 import { settings, updateSettings } from "../services/settings.js";
 import { isAutoQuality, qualityLevel } from "../core/quality.js";
 import { allyAlpha } from "../render/allyAlpha.js";
+import { shakeScale } from "../services/accessibility.js";
 import { isOnlineEnabled } from "../services/supabase.js";
 import { canVibrate, playSfx, vibrate } from "../services/sfx.js";
 import { $, setText, setVisible } from "./dom.js";
@@ -27,6 +28,23 @@ export function initOptionsMenu() {
   bindVolume("optMusic", "musicVolume");
   bindVolume("optSfx", "sfxVolume", () => playSfx("pickup"));
   bindVolume("optShotOpacity", "shotOpacity");
+  bindVolume("optShake", "screenShake");
+  // Accessibilité (services/accessibility.js)
+  for (const [id, key] of [
+    ["optReduceFlashes", "reduceFlashes"],
+    ["optShotOutline", "enemyShotOutline"],
+  ]) {
+    $(id).addEventListener("click", () => {
+      updateSettings({ [key]: !settings[key] });
+      render();
+    });
+  }
+  for (const btn of document.querySelectorAll(/** @type {"button"} */ ("#optColorblind [data-cb]"))) {
+    btn.addEventListener("click", () => {
+      updateSettings({ colorblind: btn.dataset.cb });
+      render();
+    });
+  }
 
   $("optVibrationRow").style.display = canVibrate && isTouchDevice ? "" : "none";
   $("optVibration").addEventListener("click", () => {
@@ -161,6 +179,13 @@ function bindVolume(id, key, preview) {
   if (preview) input.addEventListener("change", preview);
 }
 
+/** Interrupteur ACTIVÉ / DÉSACTIVÉ. */
+function toggleText(id, on) {
+  const btn = $(id);
+  btn.textContent = on ? "ACTIVÉ" : "DÉSACTIVÉ";
+  btn.classList.toggle("on", !!on);
+}
+
 function render() {
   renderCloud();
   setText("tutorialReplayHint", "");
@@ -172,6 +197,14 @@ function render() {
   const shots = Math.round(allyAlpha() * 100);
   $("optShotOpacity").value = shots;
   setText("optShotOpacityValue", `${shots}%`);
+  const shake = Math.round(shakeScale() * 100);
+  $("optShake").value = shake;
+  setText("optShakeValue", `${shake}%`);
+  toggleText("optReduceFlashes", settings.reduceFlashes);
+  toggleText("optShotOutline", settings.enemyShotOutline);
+  for (const btn of document.querySelectorAll(/** @type {"button"} */ ("#optColorblind [data-cb]"))) {
+    btn.classList.toggle("active", btn.dataset.cb === (settings.colorblind || "off"));
+  }
   const vib = $("optVibration");
   vib.textContent = settings.vibration ? "ACTIVÉES" : "DÉSACTIVÉES";
   vib.classList.toggle("on", settings.vibration);

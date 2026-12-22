@@ -148,6 +148,27 @@
       <canvas id="gameCanvas"></canvas>
       <!-- Vignette et lignes d'écran par-dessus le canvas (Options > Écran rétro, css/fx.css) -->
       <div id="crtOverlay" class="crt-overlay" aria-hidden="true"></div>
+      <!-- Filtres pour les daltoniens (Options > Accessibilité, services/accessibility.js) -->
+      <svg class="cb-filters" aria-hidden="true" width="0" height="0">
+        <filter id="cb-protanopia" color-interpolation-filters="linearRGB">
+          <feColorMatrix
+            type="matrix"
+            values="1 0 0 0 0  -0.255 1.255 0 0 0  0.303 -0.545 1.242 0 0  0 0 0 1 0"
+          />
+        </filter>
+        <filter id="cb-deuteranopia" color-interpolation-filters="linearRGB">
+          <feColorMatrix
+            type="matrix"
+            values="1 0 0 0 0  -0.438 1.438 0 0 0  0.262 -0.562 1.3 0 0  0 0 0 1 0"
+          />
+        </filter>
+        <filter id="cb-tritanopia" color-interpolation-filters="linearRGB">
+          <feColorMatrix
+            type="matrix"
+            values="1 0 0 0 0  0.035 1.532 -0.567 0 0  0.035 -0.51 1.475 0 0  0 0 0 1 0"
+          />
+        </filter>
+      </svg>
       <!-- Visible seulement pendant « Revoir ma mort » (ui/gameOverScreen.js) -->
       <button id="btnKillCamReplay" class="kill-cam-replay"><i data-icon="repeat"></i> REJOUER</button>
 
@@ -890,6 +911,37 @@
               <p class="option-hint">
                 Rend tes tirs plus transparents. Tirs ennemis et attaques de boss restent nets.
               </p>
+            </div>
+          </section>
+
+          <section class="opt-card">
+            <h3 class="opt-title"><i data-icon="accessibility"></i> Accessibilité</h3>
+            <div class="option-row">
+              <span><i data-icon="bolt"></i> Moins de flashs</span>
+              <button id="optReduceFlashes" class="toggle-btn"></button>
+              <p class="option-hint">Flashs de l'écran atténués et aberration aux chocs coupée.</p>
+            </div>
+            <div class="option-row">
+              <label for="optShake"><i data-icon="vibrate"></i> Secousses</label>
+              <input type="range" id="optShake" min="0" max="100" step="10" />
+              <span id="optShakeValue" class="option-value"></span>
+            </div>
+            <div class="option-row option-quality">
+              <span><i data-icon="eye"></i> Daltonisme</span>
+              <div class="segmented" id="optColorblind">
+                <button data-cb="off">NON</button>
+                <button data-cb="protanopia">PROTAN</button>
+                <button data-cb="deuteranopia">DEUTÉRAN</button>
+                <button data-cb="tritanopia">TRITAN</button>
+              </div>
+              <p class="option-hint">
+                Renforce les couleurs difficiles à distinguer (rouge / vert, ou bleu / jaune pour Tritan).
+              </p>
+            </div>
+            <div class="option-row">
+              <span><i data-icon="target"></i> Tirs ennemis cerclés</span>
+              <button id="optShotOutline" class="toggle-btn"></button>
+              <p class="option-hint">Un contour blanc rend les tirs ennemis visibles sur tous les fonds.</p>
             </div>
           </section>
 
