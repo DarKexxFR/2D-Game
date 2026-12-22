@@ -43,14 +43,14 @@ test("le sélecteur n'apparaît qu'en Cauchemar une fois la vague 20 atteinte", 
     menu.refreshAccountUI();
   });
   await expect(page.locator("#ascensionPicker")).toBeVisible();
-  await expect(page.locator("#ascensionLevel")).toContainText("ASCENSION 0");
+  await expect(page.locator("#ascensionLevel")).toHaveText("ASCENSION 0");
   await expect(page.locator("#ascensionRule")).toContainText("Palier III");
   for (let i = 0; i < 3; i++) await page.locator("#btnAscUp").click();
-  await expect(page.locator("#ascensionLevel")).toHaveText("ASCENSION III");
+  await expect(page.locator("#ascensionLevel")).toContainText("ASCENSION III");
   await expect(page.locator("#ascensionRule")).toContainText("Chairs d'acier");
   await expect(page.locator("#btnAscUp")).toBeDisabled();
   await page.locator("#btnAscDown").click();
-  await expect(page.locator("#ascensionLevel")).toHaveText("ASCENSION II");
+  await expect(page.locator("#ascensionLevel")).toContainText("ASCENSION II ");
   // Normal choisi : plus de sélecteur
   await page.locator('.diff-btn[data-diff="normal"]').click();
   await expect(page.locator("#ascensionPicker")).toBeHidden();

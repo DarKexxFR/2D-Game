@@ -167,12 +167,12 @@ function refreshAscension(show) {
   /** @type {HTMLButtonElement} */ ($("btnAscDown")).disabled = level <= 0;
   /** @type {HTMLButtonElement} */ ($("btnAscUp")).disabled = level >= unlocked;
   const step = ASCENSION.levels[level - 1];
-  setText("ascensionLevel", level ? `ASCENSION ${romanLevel(level)}` : "CAUCHEMAR · ASCENSION 0");
   const reward = Math.round(level * ASCENSION.rewardPerLevel * 100);
+  setText("ascensionLevel", level ? `ASCENSION ${romanLevel(level)} · XP ET OR +${reward} %` : "ASCENSION 0");
   setText(
     "ascensionRule",
     level
-      ? `+ ${step.name} : ${step.desc} · récompenses +${reward} %`
+      ? `+ ${step.name} : ${step.desc}`
       : `Palier ${romanLevel(unlocked)} sur ${romanLevel(MAX_ASCENSION)} ouvert : monte d'un cran`,
   );
 }
