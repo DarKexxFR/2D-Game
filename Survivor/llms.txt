@@ -31,13 +31,18 @@ Le jeu est en français. Aucun téléchargement ni compte n'est nécessaire pour
   niveau maximum peuvent fusionner en une seule (6 fusions).
 - Pouvoirs : 10 emplacements, chaque pouvoir monte jusqu'au niveau 5 ; deux pouvoirs au niveau 3 peuvent se fondre
   en un seul emplacement avec un bonus (14 fusions de pouvoirs).
+- Élites à affixes : dès la vague 8, des élites avec 1 à 3 pouvoirs (rapide, régénérant, blindé, explosif,
+  givrant, invocateur, mortier, instable), plus nombreux au fil des vagues.
+- 9 héros, chacun avec sa compétence, dont la Myriade, invocatrice escortée d'un essaim de drones qui grossit
+  avec les éliminations.
 - Cartes corrompues (gros bonus contre un malus), sanctuaires maudits, événements de carte, boîte mystère.
 - Anomalies de biome : plaques de verglas (Toundra de glace), tourelles piratables (Station orbitale), portails aux quatre coins (Faille quantique).
 - Marchand Noir : échange une carte déjà prise ou 20 % des PV max contre une carte légendaire ou corrompue garantie.
 
 ## Modes de jeu
 
-- Survie en vagues, en Facile, Normal ou Cauchemar.
+- Survie en vagues, en Facile, Normal ou Cauchemar, puis 10 paliers d'Ascension cumulés au-delà de Cauchemar
+  (ouverts en atteignant la vague 20).
 - Défi du jour : la même partie pour tous les joueurs.
 - Défi entre amis : un code de 6 caractères donne la même partie (héros, arme, hasard) ; le lien partagé emporte
   le score à battre. Hors classements.
@@ -58,6 +63,8 @@ Le jeu est en français. Aucun téléchargement ni compte n'est nécessaire pour
   https://last-pulse.com/bestiaire.html.
 - Talents, puis Cœur Cybernétique (niveau de compte 20 ou vague 30 battue : 3 passifs actifs sur 12), succès, quêtes hebdomadaires, série de connexion sur 7 jours, skins du vaisseau.
 - Maîtrise des héros et des armes : 10 niveaux par héros (Signature au niveau 3, Éveil de la compétence au niveau 6, titre de Maître et traînée exclusive au niveau 10), 3 épreuves par héros, 5 rangs par arme.
+- Profil du joueur : records, temps de jeu, éliminations, collection et favoris.
+- Accessibilité : moins de flashs, secousses réglables, filtres pour les daltoniens, tirs ennemis cerclés.
 - Saison mensuelle avec un passe gratuit de 30 paliers et un classement de saison.
 - Événements du week-end : chaque samedi et dimanche, un bonus d'or ou d'XP différent chaque semaine.
 - Classements mondiaux : Normal, saison, Cauchemar, Endless, défi du jour, duel ELO.
