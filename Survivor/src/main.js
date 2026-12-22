@@ -46,6 +46,7 @@ import { applyCyberCore } from "./systems/cyberCore.js";
 import { applyMastery } from "./systems/mastery.js";
 import { addRunMastery } from "./services/mastery.js";
 import { initMasteryMenu, openMastery, showMasteryGain } from "./ui/masteryMenu.js";
+import { initProfileMenu, openProfile } from "./ui/profileMenu.js";
 import { activeNodes } from "./services/cyberCore.js";
 import { difficultyModifier, selectedDifficulty } from "./services/difficulty.js";
 import { applyAscension, selectedAscension } from "./services/ascension.js";
@@ -1039,6 +1040,7 @@ const MENUS = {
   talentMenu: openTalents,
   cyberCoreMenu: openCyberCore,
   masteryMenu: () => openMastery(),
+  profileMenu: openProfile,
   skinMenu: openSkins,
   loginMenu: () => (isOnlineEnabled() ? openLogin("mainMenu") : showMainMenu()),
   installMenu: () => openInstall("mainMenu"),
@@ -1258,6 +1260,7 @@ function init() {
   initTalentMenu({ onBack: showMainMenu, onChange: refreshAccountUI });
   initCyberCoreMenu({ onBack: openTalents, onChange: refreshAccountUI });
   initMasteryMenu({ onBack: showMainMenu });
+  initProfileMenu({ onBack: showMainMenu });
   initSkinMenu({ onBack: showMainMenu, onChange: refreshAccountUI });
   initUpgradeMenu();
   initBlackMarket();

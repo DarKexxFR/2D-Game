@@ -22,7 +22,7 @@ import {
 import { createGem, dropBossChest, dropLootBox } from "./pickups.js";
 import { chargeUltimate, heal } from "./player.js";
 import { scheduleNextWave, spawnEnemy } from "./spawner.js";
-import { addStat, recordKill } from "../services/achievements.js";
+import { addStat, recordBest, recordKill } from "../services/achievements.js";
 import { currentSkin, resolveColor } from "../services/skins.js";
 import { onHit, onKill, onShot } from "./perks.js";
 import { knockEnemy } from "./knockback.js";
@@ -123,7 +123,7 @@ export function killEnemy(enemy) {
   game.stats.kills[enemy.type] = (game.stats.kills[enemy.type] || 0) + 1;
   addComboKill(enemy.x, enemy.y);
   if (enemy.template.isBoss) bossDefeated(enemy);
-  if (enemy.affixes?.length) affixDeath(enemy);
+  if (enemy.elite) eliteKilled(enemy);
   if (enemy.template.isBoss && game.difficulty === "nightmare") addStat("nightmareBosses");
   createGem(enemy.x, enemy.y, enemy.xp);
   game.runGold += Math.floor(
@@ -167,6 +167,13 @@ export function killEnemy(enemy) {
   }
   chargeUltimate();
   createParticles(enemy.x, enemy.y, enemy.color, 8);
+}
+
+/** Élite éliminé : effets de ses affixes à la mort (explosion), statistiques des succès. */
+function eliteKilled(enemy) {
+  if (enemy.affixes?.length) affixDeath(enemy);
+  addStat("eliteKills");
+  recordBest("bestEliteAffixes", enemy.affixes?.length || 0);
 }
 
 /**

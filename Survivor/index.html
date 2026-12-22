@@ -106,6 +106,7 @@
     <link rel="stylesheet" href="css/gamepad.css" />
     <link rel="stylesheet" href="css/skins.css" />
     <link rel="stylesheet" href="css/mastery.css" />
+    <link rel="stylesheet" href="css/profile.css" />
     <link rel="stylesheet" href="css/app.css" />
     <link rel="stylesheet" href="css/touch.css" />
   </head>
@@ -287,7 +288,9 @@
         <div class="home">
           <header class="home-top">
             <div class="home-profile">
-              <div class="home-level" title="Niveau du compte"><span id="acLvlDisplay">1</span></div>
+              <button id="btnProfile" class="home-level" title="Mon profil" aria-label="Mon profil">
+                <span id="acLvlDisplay">1</span>
+              </button>
               <div class="home-id">
                 <div class="ac-bar-bg"><div class="ac-bar-fill" id="acBarFill"></div></div>
                 <span id="acXpDisplay" class="home-xp">0/1000 XP</span>
@@ -566,6 +569,31 @@
           <div id="masteryWeapons" class="mastery-weapons"></div>
         </div>
         <button id="btnMasteryBack" class="secondary mt-15">RETOUR</button>
+      </div>
+
+      <!-- ===== PROFIL DU JOUEUR ===== -->
+      <div id="profileMenu" class="menu-overlay menu-wide">
+        <div class="menu-head">
+          <h2>PROFIL</h2>
+          <p class="menu-sub">Toute ta progression dans Last Pulse</p>
+        </div>
+        <div class="profile-id">
+          <div class="profile-level"><span id="profileLevel">1</span></div>
+          <div class="profile-who">
+            <b id="profileName">Pilote</b>
+            <small>Niveau du compte</small>
+          </div>
+          <div id="profileRank" class="profile-rank"></div>
+        </div>
+        <h3 class="profile-title">Records</h3>
+        <div id="profileRecords" class="profile-grid"></div>
+        <h3 class="profile-title">Carrière</h3>
+        <div id="profileCareer" class="profile-grid"></div>
+        <h3 class="profile-title">Collection</h3>
+        <div id="profileCollection" class="profile-collection"></div>
+        <h3 class="profile-title">Favoris</h3>
+        <div id="profileFavorites" class="profile-favs"></div>
+        <button id="btnProfileBack" class="secondary mt-15">RETOUR</button>
       </div>
 
       <!-- ===== SKINS ===== -->
