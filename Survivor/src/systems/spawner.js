@@ -24,6 +24,9 @@ import { addFloatingText, createParticles, createSpawnEffect } from "./effects.j
 import { arenaPointNear } from "./pickups.js";
 import { recordBest, recordWave } from "../services/achievements.js";
 import { onEndlessWave } from "./endless.js";
+import { recordAscensionWave, unlockedAscension, MAX_ASCENSION } from "../services/ascension.js";
+import { romanLevel } from "../data/ascension.js";
+import { affixCount, applyAffixes, rollAffixes } from "./eliteAffixes.js";
 
 const SHRINES = [
   { type: "frenzy", name: "FRÉNÉSIE", color: "#ff2244", icon: "rage" },
@@ -103,7 +106,7 @@ export function spawnWave() {
   game.isBossWave = false;
   if (game.rush) return spawnRushBoss();
   recordWave(game.wave);
-  if (game.difficulty === "nightmare") recordBest("nightmareWave", game.wave);
+  if (game.difficulty === "nightmare") recordNightmareWave();
   const boss = bossForWave(game.wave);
   if (!boss) {
     if (game.wave >= GOBLIN.fromWave && Math.random() < GOBLIN.chance) spawnGoblin();
@@ -186,6 +189,22 @@ function announceDifficulty(wave) {
   }
 }
 
+/**
+ * Cauchemar : la vague ASCENSION.clearWave ouvre le palier d'Ascension suivant (le premier depuis Cauchemar
+ * seul) ; annonce quand un palier vient de s'ouvrir.
+ */
+function recordNightmareWave() {
+  const before = unlockedAscension();
+  recordBest("nightmareWave", game.wave);
+  recordAscensionWave(game.ascension, game.wave);
+  const after = unlockedAscension();
+  if (after > before && after <= MAX_ASCENSION) {
+    const text = `ASCENSION ${romanLevel(after)} DÉBLOQUÉE !`;
+    addFloatingText(player.worldX, player.worldY - 140, text, "#ff9f1c", 22, 180);
+    emit("ascensionUnlocked", after);
+  }
+}
+
 /** Multiplicateurs de PV et de dégâts d'une vague : linéaires, puis exponentiels après `rampFrom`. */
 export function waveMultipliers(wave) {
   const ramp = Math.max(0, wave - W.rampFrom);
@@ -233,7 +252,9 @@ export function spawnEnemy(type = pickEnemyType(), x = null, y = null, forceElit
   const mult = waveMultipliers(wave);
   const eliteMult = (k) => (elite ? ELITE[k] : 1);
   const boss = bossPower(type, wave);
-  const health = t.health * mult.health * (mod.enemyHealth || 1) * eliteMult("health") * boss.health;
+  const bossMod = t.isBoss ? mod.bossHealth || 1 : 1; // Ascension : Titans éveillés
+  const health =
+    t.health * mult.health * (mod.enemyHealth || 1) * eliteMult("health") * boss.health * bossMod;
   const speed = Math.min(t.speed * W.maxSpeedMult, t.speed * (1 + wave * W.speed)) * (mod.enemySpeed || 1);
   world.enemies.push({
     id: ++enemyIds,
@@ -261,6 +282,11 @@ export function spawnEnemy(type = pickEnemyType(), x = null, y = null, forceElit
     isCharging: false,
     dead: false,
   });
+  // Élite : un à plusieurs affixes (data/eliteAffixes.js), plus nombreux au fil des vagues et en Ascension
+  if (elite) {
+    const e = world.enemies[world.enemies.length - 1];
+    applyAffixes(e, rollAffixes(wave, affixCount(wave, mod.eliteAffixes || 0)));
+  }
 }
 
 const NO_BOOST = { health: 1, damage: 1, size: 1 };

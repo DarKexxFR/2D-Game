@@ -7,6 +7,7 @@ import { MYTHIC_AFFIXES } from "../data/pulseShards.js";
 import { UPGRADES, applyUpgrade } from "../data/upgrades.js";
 import { getEquipped } from "../services/inventory.js";
 import { applyPerks } from "./perks.js";
+import { hatchSwarm, initSwarm } from "./swarm.js";
 
 /** Équipement du joueur (héros, arme, armure, familier, module), chacun { id, level, prestige } ou null. */
 export function equippedLoadout() {
@@ -54,6 +55,7 @@ export function applyEquipment(loadout = equippedLoadout()) {
 
   applyAffixes(loadout);
   applyPerks({ ...loadout, weapon: w, hero: h });
+  if (player.swarm) hatchSwarm(); // effet ★3 de la Myriade : drones en plus au départ
   player.health = player.maxHealth;
 }
 
@@ -92,4 +94,5 @@ function applyHero(hero) {
     );
   }
   player.auraDamage += hero.stats.auraDamage || 0;
+  if (hero.passive === "swarm") initSwarm(); // Myriade : essaim de drones (systems/swarm.js)
 }

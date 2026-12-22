@@ -80,6 +80,11 @@ export const MASTERY_SIGNATURES = {
     desc: "+1 PV/s de régénération et +8 % de PV max.",
     effects: { regen: 1, healthPct: 0.08 },
   },
+  swarm: {
+    name: "Esprit de ruche",
+    desc: "+6 % de dégâts et compétence chargée 10 % plus vite.",
+    effects: { damage: 0.06, ultCharge: 0.1 },
+  },
 };
 
 /**
@@ -136,6 +141,13 @@ export const MASTERY_AWAKENINGS = {
     desc: "Foudroie 20 ennemis au lieu de 14 et protège 2,5 s de plus.",
     targets: 20,
     shield: 240,
+  },
+  swarm: {
+    name: "Reine de la ruche",
+    desc: "4 missiles de plus, frénésie 50 % plus longue et un drone de plus au maximum.",
+    missiles: 4,
+    frenzy: 1.5,
+    extra: 1,
   },
 };
 
@@ -198,6 +210,11 @@ export const MASTERY_TRIALS = {
     trial("seraph_w25", "wave", 25, 900),
     trial("seraph_b8", "bosses", 8, 1200),
     trial("seraph_n20", "nightmare", 20, 1800),
+  ],
+  swarm: [
+    trial("swarm_k2000", "kills", 2000, 800),
+    trial("swarm_s25", "skills", 25, 900),
+    trial("swarm_w30", "wave", 30, 1500),
   ],
 };
 

@@ -45,12 +45,14 @@ test("élites : plus gros, plus résistants, mieux récompensés", async ({ page
       health: elite.maxHealth / normal.maxHealth,
       size: elite.size / normal.size,
       gold: elite.gold / normal.gold,
+      affixes: elite.affixes.length,
     };
   });
   expect(r.flags).toEqual([true, false]);
   expect(r.health).toBeCloseTo(4);
   expect(r.size).toBeCloseTo(1.3);
-  expect(r.gold).toBeCloseTo(3);
+  expect(r.affixes).toBe(3); // vague 40 : trois affixes (data/eliteAffixes.js)
+  expect(r.gold).toBeCloseTo(3 * (1 + 3 * 0.25)); // chaque affixe ajoute 25 % aux récompenses
   await killPlayer(page);
 });
 

@@ -29,6 +29,8 @@ import { knockEnemy } from "./knockback.js";
 import { synergyHook } from "./synergies.js";
 import { coreHitMult, coreShotMult } from "./cyberCore.js";
 import { timeFactorAt } from "./hazards.js";
+import { absorbWithShield, affixDeath } from "./eliteAffixes.js";
+import { onSwarmKill } from "./swarm.js";
 import { cardDamageMult, onCardHit, onCardKill, onCardShot, ricochet } from "./cardEffects.js";
 
 /**
@@ -74,6 +76,7 @@ export function getNearestEnemy(x, y, maxDist = Infinity) {
 export function damageEnemy(enemy, amount, source = "other") {
   if (enemy.dead || enemy.submerged) return;
   if (enemy.armor) amount *= 1 - enemy.armor; // carapace (Mère-Ruche protégée par ses fleurs)
+  if (enemy.shield > 0) amount = absorbWithShield(enemy, amount); // élite Blindé
   const dealt = Math.min(amount, Math.max(0, enemy.health));
   game.stats.damage[source] = (game.stats.damage[source] || 0) + dealt;
   enemy.health -= amount;
@@ -112,6 +115,7 @@ export function killEnemy(enemy) {
   onKill(enemy);
   onCardKill();
   synergyHook("kill", enemy);
+  onSwarmKill(); // la Myriade gagne un drone toutes les N éliminations
   playSfx("kill");
 
   game.score += 10;
@@ -119,6 +123,7 @@ export function killEnemy(enemy) {
   game.stats.kills[enemy.type] = (game.stats.kills[enemy.type] || 0) + 1;
   addComboKill(enemy.x, enemy.y);
   if (enemy.template.isBoss) bossDefeated(enemy);
+  if (enemy.affixes?.length) affixDeath(enemy);
   if (enemy.template.isBoss && game.difficulty === "nightmare") addStat("nightmareBosses");
   createGem(enemy.x, enemy.y, enemy.xp);
   game.runGold += Math.floor(

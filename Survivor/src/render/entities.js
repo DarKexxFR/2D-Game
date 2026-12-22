@@ -19,6 +19,8 @@ import { drawBossLayers, hasBossLayers } from "./bossLayers.js";
 import { beginMobLayers, drawMobLayers } from "./mobLayers.js";
 import { drawPetParts } from "./petParts.js";
 import { party } from "../systems/party.js";
+import { beginEliteLabels, drawElite } from "./eliteAffixes.js";
+import { drawSwarm } from "./swarm.js";
 
 const TAU = Math.PI * 2;
 const HIT_FLASH = VISUAL_FX.hitFlash;
@@ -111,6 +113,7 @@ export function drawPlayer(now, shared = true) {
     drawSprite(ctx, getSprite("bullet", orbSize, orbColor), orb.x, orb.y);
   }
   ctx.globalAlpha = 1;
+  drawSwarm(now); // essaim de la Myriade
 
   if (player.isUltReady) {
     strokeCircle(x, y, size + 18 + Math.sin(now / 100) * 4, "rgba(255, 170, 0, 0.6)", 3);
@@ -220,6 +223,17 @@ const HULLS = {
     [0.05, 1.3],
     [0.35, 0.75],
     [0.45, 0.3],
+  ],
+  hive: [
+    [1.2, 0.22],
+    [0.55, 0.95],
+    [-0.5, 0.75],
+    [-0.8, 0],
+    [-0.5, -0.75],
+    [0.55, -0.95],
+    [1.2, -0.22],
+    [0.65, -0.3],
+    [0.65, 0.3],
   ],
   // Formes supplémentaires des skins (data/skins.js)
   manta: [
@@ -698,6 +712,7 @@ export function drawEnemies() {
   }
   drawBossUnderlays(now); // corps du ver, poison des fleurs (sous les ennemis)
   beginMobLayers();
+  beginEliteLabels();
   for (const e of world.enemies) {
     if (!isOnScreen(e.x, e.y, e.size)) continue;
     if (e.submerged) {
@@ -864,20 +879,6 @@ function drawTether(fire, now) {
   ctx.strokeStyle = "#ffffff";
   ctx.stroke();
   ctx.shadowBlur = 0;
-}
-
-/** Élite : couronne de points dorés qui tourne autour de l'ennemi. */
-function drawElite(e, now) {
-  const r = e.size + 6;
-  for (let i = 0; i < 6; i++) {
-    const a = now / 400 + (TAU * i) / 6;
-    const x = e.x + Math.cos(a) * r;
-    const y = e.y + Math.sin(a) * r;
-    ctx.globalAlpha = 0.35; // lueur sans shadowBlur (6 points par élite, trop coûteux en nombre)
-    fillCircle(x, y, 4.5, "#ffd700");
-    ctx.globalAlpha = 1;
-    fillCircle(x, y, 2.2, "#ffd700");
-  }
 }
 
 /** Boss en furie : double halo rouge qui pulse. */

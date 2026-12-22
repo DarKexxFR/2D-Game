@@ -43,6 +43,7 @@ export const account = {
   skinsOwned: [], // options achetées : "hull:manta", "trail:sparks", "rainbow"...
   tutorialDone: false, // tutoriel de première partie fait ou passé (voir ui/tutorial.js)
   difficulty: "normal", // niveau de difficulté choisi à l'accueil (voir DIFFICULTIES dans config.js)
+  ascension: 0, // palier d'Ascension choisi par-dessus Cauchemar (0 = aucun, voir data/ascension.js)
   loginStreak: { day: "", count: 0 }, // série de connexion : dernier jour récupéré (local) et jours d'affilée
   weekly: null, // quêtes de la semaine : { week, quests: [{ id, progress, claimed }], bonusClaimed }
   /** @type {import("./season.js").SeasonState | null} passe de saison du mois (voir services/season.js) */
@@ -90,6 +91,7 @@ export function loadAccount() {
   account.loadouts = Array.isArray(saved.loadouts) ? saved.loadouts : [null, null, null];
   account.dailyOffer = { day: "", bought: false, ...saved.dailyOffer };
   account.difficulty = saved.difficulty || "normal";
+  account.ascension = Math.max(0, Math.floor(Number(saved.ascension)) || 0);
   account.loginStreak = { day: "", count: 0, ...saved.loginStreak };
   account.appInstalled = saved.appInstalled === true;
   account.newsSeen = typeof saved.newsSeen === "string" ? saved.newsSeen : ""; // ancienne sauvegarde : tout est nouveau

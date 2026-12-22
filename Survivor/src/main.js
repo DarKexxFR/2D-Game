@@ -48,6 +48,8 @@ import { addRunMastery } from "./services/mastery.js";
 import { initMasteryMenu, openMastery, showMasteryGain } from "./ui/masteryMenu.js";
 import { activeNodes } from "./services/cyberCore.js";
 import { difficultyModifier, selectedDifficulty } from "./services/difficulty.js";
+import { applyAscension, selectedAscension } from "./services/ascension.js";
+import { ASCENSION, romanLevel } from "./data/ascension.js";
 import { ensureStarterItems } from "./services/inventory.js";
 import { addStat, getStat, recordBest, recordCompletedRun } from "./services/achievements.js";
 import { BOSS_RUSH } from "./data/enemies.js";
@@ -393,6 +395,11 @@ function setupRun(mode, difficulty = "normal", prepare = null) {
   resetTrail();
   game.difficulty = difficulty;
   if (difficulty !== "normal") game.modifier = difficultyModifier(difficulty);
+  // Ascension : paliers en plus de Cauchemar, en survie normale seulement (data/ascension.js)
+  if (mode === "normal" && difficulty === ASCENSION.difficulty) {
+    game.ascension = selectedAscension();
+    if (game.ascension) game.modifier = applyAscension(game.modifier, game.ascension);
+  }
   if (mode === "daily" || mode === "challenge") {
     // Défi du jour ou défi entre amis : règles et hasard tirés d'une graine, les mêmes pour tous
     const rules = mode === "daily" ? dailyChallenge() : challengeRules(lastChallenge);
@@ -797,6 +804,7 @@ function applyModifierToPlayer(mod) {
   player.maxHealth *= mod.playerHealth || 1;
   player.health = player.maxHealth;
   player.attack *= mod.playerAttack || 1;
+  player.healMult *= mod.healMult || 1; // Ascension : soins rationnés
 }
 
 function returnToMenu() {
@@ -908,6 +916,7 @@ function settleRun() {
   const isNewRecord = !easy && saveToLeaderboard(pseudo, game.wave, game.totalRunXp, player.level);
   const labels = ["Vague"];
   if (game.difficulty !== "normal") labels.push(DIFFICULTIES[game.difficulty].name);
+  if (game.ascension) labels.push(`Ascension ${romanLevel(game.ascension)}`);
   if (game.endless) labels.push(`Pulse ${game.endless.depth}`);
   showGameOver({
     pseudo,

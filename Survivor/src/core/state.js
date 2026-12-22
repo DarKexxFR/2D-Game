@@ -62,6 +62,7 @@ export function resetGame() {
     nextWaveTimer: 0,
     adReviveUsed: false, // a déjà revécu grâce à une pub dans cette partie
     difficulty: "normal", // niveau de difficulté de la partie (voir services/difficulty.js)
+    ascension: 0, // palier d'Ascension de la partie (Cauchemar seulement, voir data/ascension.js)
     daily: null, // défi du jour en cours (voir services/daily.js), sinon null
     challenge: null, // défi entre amis en cours { code, seed } (voir services/friendChallenge.js), sinon null
     endlessAllowed: false, // survie normale : vaincre le boss final lance l'Endless Pulse
@@ -170,6 +171,7 @@ export function resetPlayer(accountLevel) {
     pactUntil: 0,
     synergy: null, // duo familier + arme actif (data/perks.js SYNERGIES)
     synergyState: { stacks: 0, until: 0, last: -1e9, tick: -1, bursts: 0 }, // systems/synergies.js
+    swarm: null, // essaim de drones de la Myriade (systems/swarm.js) : { kills, frenzy, angle, drones }, ou null
     core: null, // effets des nœuds actifs du Cœur Cybernétique (systems/cyberCore.js), ou null
     // Maîtrise du héros et de l'arme (systems/mastery.js) : { hero, level, awaken, weapon, rank }, ou null
     mastery: null,
