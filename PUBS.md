@@ -35,3 +35,6 @@ Activer l'adaptateur sans cet accord peut mettre le compte AdSense en difficult�
 
 `tests/ads.spec.js` remplace le script AdSense par une fausse régie (pub vue, fermée, indisponible,
 script bloqué). Supabase et AdSense ne sont pas joignables depuis les tests.
+
+Avant de passer `ADS.provider` à `"adsense"` : autoriser les domaines de Google dans la politique de contenu (CSP) de
+`Survivor/.htaccess`, sinon le navigateur bloque les pubs.

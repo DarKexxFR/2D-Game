@@ -1,5 +1,6 @@
 // Fixtures communes : Supabase simulé (aucun appel réseau réel) et échec du test
 // si la page lève une erreur JavaScript.
+import { createHash } from "node:crypto";
 import { test as base, expect } from "@playwright/test";
 import { CHANGELOG } from "../Survivor/src/data/changelog.js";
 
@@ -169,17 +170,20 @@ function fakeSession(email) {
 
 const userFromToken = (req) => req.headers().authorization?.match(/^Bearer tok-(.+)$/)?.[1] ?? null;
 
+/** Connexions Google / Discord en cours : code → empreinte du secret. */
+const pkce = new Map();
+
 /** Authentification simulée (/auth/v1/...) et sauvegardes liées au compte (RPC). */
 function fakeAuth(route, req, supabase) {
   const url = new URL(req.url());
   const path = url.pathname;
   if (path.endsWith("/auth/v1/authorize")) {
-    // « Google » / « Discord » : renvoie directement sur le jeu avec la session dans l'URL
-    const s = fakeSession(OAUTH_EMAILS[url.searchParams.get("provider")]);
-    const hash = `access_token=${s.access_token}&refresh_token=${s.refresh_token}&expires_in=3600`;
+    // « Google » / « Discord » : renvoie sur le jeu avec un code, échangeable avec le secret de l'appareil (PKCE)
+    const code = `code-${OAUTH_EMAILS[url.searchParams.get("provider")]}`;
+    pkce.set(code, url.searchParams.get("code_challenge"));
     return route.fulfill({
       status: 302,
-      headers: { location: `${url.searchParams.get("redirect_to")}#${hash}` },
+      headers: { location: `${url.searchParams.get("redirect_to")}?code=${encodeURIComponent(code)}` },
     });
   }
   if (path.endsWith("/auth/v1/otp")) {
@@ -195,6 +199,12 @@ function fakeAuth(route, req, supabase) {
   if (path.endsWith("/auth/v1/user")) {
     const email = userFromToken(req);
     return route.fulfill(email ? json(fakeSession(email).user) : json({}, 401));
+  }
+  if (path.endsWith("/auth/v1/token") && url.searchParams.get("grant_type") === "pkce") {
+    const { auth_code, code_verifier } = req.postDataJSON();
+    const ok = pkce.get(auth_code) === createHash("sha256").update(code_verifier).digest("base64url");
+    pkce.delete(auth_code);
+    return route.fulfill(ok ? json(fakeSession(auth_code.replace(/^code-/, ""))) : json({}, 400));
   }
   if (path.endsWith("/auth/v1/token")) {
     return route.fulfill(json(fakeSession(req.postDataJSON().refresh_token.replace(/^ref-/, ""))));
@@ -405,15 +415,18 @@ function fakeFriends(route, req, supabase) {
     profiles[me] = { id: me, name: args.p_name || "Pilote", code, status: args.p_status, seen: Date.now() };
     const other = (l) => profiles[l.requester === me ? l.addressee : l.requester];
     const links = supabase.friends.links.filter((l) => l.requester === me || l.addressee === me);
+    const channel = (id) => `cle-${id}`; // connue des seuls amis
     const brief = (p) => ({ id: p.id, name: p.name });
     return route.fulfill(
       json({
         code,
+        channel: channel(me),
         friends: links
           .filter((l) => l.accepted)
           .map(other)
           .map((p) => ({
             ...brief(p),
+            channel: channel(p.id),
             online: Date.now() - p.seen < 75_000,
             status: p.status,
             rating: supabase.duel.ratings[p.id.replace(/^id-/, "")]?.rating ?? null,

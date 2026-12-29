@@ -523,6 +523,14 @@ function buildCoopShip() {
   return encodeSnapshot({ player, pet });
 }
 
+/** `value` peut-il remplacer `model` ? Un champ vide (null) au départ accepte tout. */
+function sameKind(value, model) {
+  if (value === undefined) return model === undefined;
+  if (model === null || model === undefined || value === null) return typeof model !== "number";
+  if (typeof model === "number") return typeof value === "number" && !Number.isNaN(value);
+  return typeof value === typeof model && Array.isArray(value) === Array.isArray(model);
+}
+
 /** Hôte : la partie commence avec les joueurs du salon (`seats[0]` = soi ; vaisseaux des invités reçus). */
 function startCoopHost(seats) {
   beginCoop("host");
@@ -544,8 +552,9 @@ function startCoopHost(seats) {
       return;
     }
     // Champ inconnu de l'autre appareil (version différente) : valeur de départ
+    // ou valeur d'un autre genre (texte, NaN ou liste à la place d'un nombre...)
     for (const key of Object.keys(template))
-      if (!(key in m.store.player)) m.store.player[key] = template[key];
+      if (!sameKind(m.store.player[key], template[key])) m.store.player[key] = template[key];
     if (!Number.isFinite(m.store.player.maxHealth)) m.gone = true;
   });
   placeTeam(names.length);
@@ -726,7 +735,7 @@ function replayDuel() {
 /** Messages du jeu reçus de l'adversaire (voir services/netplay.js). */
 function onNetGame(msg) {
   if (net.role === "guest" && msg.t === "start") {
-    startDuel({ role: "guest", match: msg.match }, [msg.names[1], msg.names[0]]);
+    startDuel({ role: "guest", match: msg.match }, [getPseudo(), net.peerName || "ADVERSAIRE"]);
     rival.ranked = !!msg.ranked;
     rival.rating = ratingOf(msg.rating);
     sendGame({ t: "ranked", on: canRank(), rating: myDuelRating() });

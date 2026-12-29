@@ -2,6 +2,13 @@
 # revérifie avant de réutiliser son cache (remplace l'ancien netlify.toml).
 <IfModule mod_headers.c>
   Header set Cache-Control "public, max-age=0, must-revalidate"
+
+  # Sécurité : seuls les fichiers du site s'exécutent, et le jeu ne parle qu'à Supabase. Affichage dans une autre
+  # page réservé à itch.io. Nouveau service externe (régie de pub, police...) = l'ajouter ici, sinon le navigateur
+  # le bloque ; tests/security.spec.js joue une partie avec cette politique.
+  Header always set Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self' https://eibzkrgobawkgjwheyfl.supabase.co wss://eibzkrgobawkgjwheyfl.supabase.co https://fonts.googleapis.com https://fonts.gstatic.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self' https://itch.io https://*.itch.io https://*.itch.zone"
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
 </IfModule>
 
 # Les modules ES doivent être servis comme JavaScript.

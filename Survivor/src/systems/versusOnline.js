@@ -3,12 +3,13 @@
 // par seconde. Le premier mort perd ; si les deux meurent avant d'avoir reçu la nouvelle de l'autre,
 // le meilleur score gagne (puis l'XP, puis l'hôte). Les deux appareils tranchent avec les mêmes chiffres.
 
-import { NET } from "../config.js";
+import { NET, REWARD_LIMITS, VERSUS } from "../config.js";
 import { emit } from "../core/events.js";
 import { game, player, world } from "../core/state.js";
 import { ENEMY_TYPES } from "../data/enemies.js";
 import { checkConnection, net, sendGame } from "../services/netplay.js";
 import { currentSkin, shipLook } from "../services/skins.js";
+import { safeNumber } from "../utils/safe.js";
 import { duelTime, healthPct, logHealth, receiveAttack, receiveSpell } from "./duelAttacks.js";
 import { runStats, versus } from "./versus.js";
 
@@ -111,6 +112,28 @@ function onView(msg) {
 /** ELO annoncé par l'adversaire : un nombre plausible, sinon rien. */
 export const ratingOf = (v) => (Number.isFinite(v) && v >= 0 && v < 10000 ? Math.round(v) : null);
 
+/**
+ * Statistiques annoncées par l'adversaire : nombres finis et positifs ; l'XP et l'or, que le gagnant empoche,
+ * ne dépassent pas ce qu'une vraie partie peut rapporter en si peu de temps.
+ */
+export function safeRunStats(msg, minutes = duelTime() / 60_000) {
+  const { goldPerMinute, xpBase, xpPerWaveSquared, spareWaves } = VERSUS.rivalPrize;
+  const xpMax = Math.min(REWARD_LIMITS.xp, xpBase + xpPerWaveSquared * (minutes + spareWaves) ** 2);
+  const goldMax = Math.min(REWARD_LIMITS.gold, goldPerMinute * (minutes + 1));
+  return {
+    w: safeNumber(msg.w, 1000, 1),
+    l: safeNumber(msg.l, 1000, 1),
+    h: safeNumber(msg.h, 1e12),
+    m: safeNumber(msg.m, 1e12, 1),
+    k: safeNumber(msg.k, 1e7),
+    s: safeNumber(msg.s, 1e12),
+    x: Math.floor(safeNumber(msg.x, xpMax)),
+    g: Math.floor(safeNumber(msg.g, goldMax)),
+    a: safeNumber(msg.a, 1e5),
+    p: safeNumber(msg.p, 1e5),
+  };
+}
+
 /** Message reçu de l'adversaire. */
 export function onNetMessage(msg) {
   if (!msg || !versus.online) return;
@@ -118,8 +141,8 @@ export function onNetMessage(msg) {
     rival.ranked = !!msg.on;
     rival.rating = ratingOf(msg.rating);
   } else if (msg.t === "st" && rival.alive) {
-    rival.stats = msg;
-    if (msg.m > 0) logHealth(rival.log, (msg.h / msg.m) * 100);
+    const s = (rival.stats = safeRunStats(msg));
+    logHealth(rival.log, (s.h / s.m) * 100);
   } else if (msg.t === "vw" && rival.alive) onView(msg);
   else if (msg.t === "atk" && rival.alive) {
     rival.log.marks.push({ t: duelTime(), k: msg.e ? "elite" : "atk" });
@@ -129,7 +152,7 @@ export function onNetMessage(msg) {
     receiveSpell(msg.s);
   } else if (msg.t === "dead" && rival.alive) {
     rival.alive = false;
-    rival.final = rival.stats = msg;
+    rival.final = rival.stats = safeRunStats(msg);
     decide();
   }
 }

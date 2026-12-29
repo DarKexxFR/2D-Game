@@ -65,6 +65,9 @@ Comme pour Google, le _Client Secret_ Discord reste dans Supabase, **jamais** da
 
 ## 6. Vérifier
 
+Le retour de Google / Discord utilise PKCE : `?code=…` échangé avec un secret resté sur l'appareil. Les adresses
+autorisées (étape 2) ne changent pas. Un lien de connexion reçu par e-mail ne connecte pas : seul le code compte.
+
 Ouvrir le jeu → Options → Compte → « Continuer avec Google » / « Continuer avec Discord » (ou
 recevoir un code par e-mail).
 Une fois connecté, « Progression sauvegardée sur ton compte » s'affiche, et la ligne apparaît dans

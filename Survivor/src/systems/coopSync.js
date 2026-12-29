@@ -35,6 +35,7 @@ import * as UPGRADES from "../data/upgrades.js";
 import { anyRelay, broadcast, coopPeers, sendTo } from "../services/coopNet.js";
 import { onSfx, playSfx, vibrate } from "../services/sfx.js";
 import { clamp } from "../utils/math.js";
+import { safeKey } from "../utils/safe.js";
 import { addScreenShake, ageVisuals } from "./effects.js";
 import { followCamera, isUp, memberObj, party, withMember, withOwned } from "./party.js";
 import { activateSkill } from "./skills.js";
@@ -533,7 +534,7 @@ function dec(v, fix, holder, key) {
   }
   if ("$n" in v) return Number(v.$n);
   const out = {};
-  for (const k of Object.keys(v)) out[k] = dec(v[k], fix, out, k);
+  for (const k of Object.keys(v)) if (safeKey(k)) out[k] = dec(v[k], fix, out, k);
   return out;
 }
 
@@ -544,7 +545,7 @@ function applyFields(o, fields, removed, fix, isNew, posKeys) {
   const tx = fields[kx];
   const ty = fields[ky];
   for (const key of Object.keys(fields)) {
-    if (key === kx || key === ky) continue;
+    if (key === kx || key === ky || !safeKey(key)) continue;
     o[key] = dec(fields[key], fix, o, key);
   }
   for (const key of removed || []) delete o[key];
@@ -579,10 +580,11 @@ function applySnapshot(msg) {
   const fix = [];
   let missing = false;
 
-  for (const [key, v] of Object.entries(msg.G || {})) game[key] = dec(v, fix, game, key);
+  for (const [key, v] of Object.entries(msg.G || {})) if (safeKey(key)) game[key] = dec(v, fix, game, key);
 
   const seen = new Set();
   for (const [name, entries] of Object.entries(msg.L || {})) {
+    if (!LISTS.includes(name)) continue;
     const list = [];
     for (const e of entries) {
       const rid = typeof e === "number" ? e : e[0];
@@ -621,11 +623,13 @@ function applySnapshot(msg) {
   for (const [holder, key, rid] of fix) holder[key] = guest.objs.get(rid) ?? null;
 
   for (const [name, items] of Object.entries(msg.V || {})) {
+    if (!VISUALS.includes(name)) continue;
     for (const v of items) world[name].push(dec(v, [], null, null));
   }
   guest.ack = msg.ack?.[party.local] ?? guest.ack;
   for (const name of msg.sfx || []) playSfx(name);
-  for (const [event, payload] of msg.ev || []) emit(event, dec(payload, [], null, null));
+  for (const [event, payload] of msg.ev || [])
+    if (RELAY_EVENTS.has(event)) emit(event, dec(payload, [], null, null));
   if (msg.k) guest.started = true;
   if (missing) sendTo(null, { t: "kf" });
 }
@@ -633,7 +637,7 @@ function applySnapshot(msg) {
 /** Son propre vaisseau : tout sauf la position, qui sert de point de départ à la prédiction. */
 function applyOwnShip(p, fields, removed, fix, full) {
   const { worldX, worldY, ...rest } = fields;
-  for (const key of Object.keys(rest)) p[key] = dec(rest[key], fix, p, key);
+  for (const key of Object.keys(rest)) if (safeKey(key)) p[key] = dec(rest[key], fix, p, key);
   for (const key of removed || []) delete p[key];
   if (typeof worldX === "number") guest.auth.x = worldX;
   if (typeof worldY === "number") guest.auth.y = worldY;

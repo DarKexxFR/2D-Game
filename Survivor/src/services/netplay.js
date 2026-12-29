@@ -7,6 +7,7 @@
 import { NET } from "../config.js";
 import { joinChannel } from "./realtime.js";
 import { isOnlineEnabled } from "./supabase.js";
+import { safeName } from "../utils/safe.js";
 
 const CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"; // sans I, L, O, 0, 1 (faciles à confondre)
 
@@ -38,9 +39,8 @@ export function isNetAvailable() {
 }
 
 export function newRoomCode() {
-  let code = "";
-  for (let i = 0; i < NET.codeLength; i++) code += CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)];
-  return code;
+  const bytes = crypto.getRandomValues(new Uint8Array(NET.codeLength)); // pas devinable, contrairement à Math.random
+  return [...bytes].map((b) => CODE_CHARS[b % CODE_CHARS.length]).join("");
 }
 
 /** Nettoie un code tapé par le joueur (majuscules, sans espaces). */
@@ -97,7 +97,7 @@ export function joinRoom(code, name) {
           if (data.type === "welcome") {
             answered = true;
             peer = data.from;
-            net.peerName = data.name || "";
+            net.peerName = safeName(data.name);
             resolve();
           }
         }
@@ -143,7 +143,7 @@ async function onSignal(event, msg) {
     if (peer && peer !== msg.from) return channel.send("sig", { type: "full", from: me, to: msg.from });
     if (peer) return; // « hello » répété avant l'arrivée de notre réponse
     peer = msg.from;
-    net.peerName = msg.name || "";
+    net.peerName = safeName(msg.name);
     channel.send("sig", { type: "welcome", from: me, to: peer, name: myName });
     startPeer(true);
     return;

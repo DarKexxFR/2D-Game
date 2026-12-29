@@ -1,10 +1,11 @@
 // Persistance locale (localStorage) : compte, pseudo et classement.
 
-import { ACCOUNT_SCALING, LIMITS, STORAGE_KEYS } from "../config.js";
+import { ACCOUNT_SCALING, LIMITS, REWARD_LIMITS, STORAGE_KEYS } from "../config.js";
 import { DEFAULT_EQUIPPED } from "../data/items.js";
 import { DEFAULT_SKIN } from "../data/skins.js";
 import { sanitizeChallenges } from "./friendChallenge.js";
 import { sanitizeMastery } from "../data/mastery.js";
+import { safeNumber } from "../utils/safe.js";
 
 function readJSON(key, fallback) {
   try {
@@ -139,8 +140,8 @@ export function overwriteLocalSave(save, pseudo) {
 }
 
 export function addAccountRewards(xp, gold) {
-  account.gold += gold;
-  account.currentXp += xp;
+  account.gold += safeNumber(gold, REWARD_LIMITS.gold);
+  account.currentXp += safeNumber(xp, REWARD_LIMITS.xp);
   while (account.currentXp >= account.nextLevelXp) {
     account.currentXp -= account.nextLevelXp;
     account.level++;

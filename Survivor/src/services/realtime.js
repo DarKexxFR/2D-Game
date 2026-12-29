@@ -11,9 +11,10 @@ function socketUrl() {
 
 /**
  * Rejoint le canal `name`. `onMessage(event, payload)` reçoit les diffusions des autres clients.
+ * `also` : autres canaux écoutés sur la même connexion (nom → fonction), sans y écrire.
  * Renvoie une promesse { send(event, payload), close() } résolue une fois le canal rejoint.
  */
-export function joinChannel(name, onMessage, onClose = () => {}) {
+export function joinChannel(name, onMessage, onClose = () => {}, also = {}) {
   return new Promise((resolve, reject) => {
     const topic = `realtime:${name}`;
     const ws = new WebSocket(socketUrl());
@@ -48,14 +49,16 @@ export function joinChannel(name, onMessage, onClose = () => {}) {
     }, NET.joinTimeoutMs);
 
     ws.onopen = () => {
-      push({
-        topic,
-        event: "phx_join",
-        payload: {
-          config: { broadcast: { self: false, ack: false }, presence: { key: "" }, private: false },
-        },
-        join_ref: joinRef,
-      });
+      const config = { broadcast: { self: false, ack: false }, presence: { key: "" }, private: false };
+      push({ topic, event: "phx_join", payload: { config }, join_ref: joinRef });
+      Object.keys(also).forEach((other, i) =>
+        push({
+          topic: `realtime:${other}`,
+          event: "phx_join",
+          payload: { config },
+          join_ref: String(i + 2),
+        }),
+      );
       heartbeat = setInterval(
         () => push({ topic: "phoenix", event: "heartbeat", payload: {} }),
         NET.heartbeatMs,
@@ -68,7 +71,11 @@ export function joinChannel(name, onMessage, onClose = () => {}) {
       } catch {
         return;
       }
-      if (msg.topic !== topic) return;
+      if (msg.topic !== topic) {
+        const listen = also[String(msg.topic).replace(/^realtime:/, "")];
+        if (msg.event === "broadcast") listen?.(msg.payload?.event, msg.payload?.payload);
+        return;
+      }
       if (msg.event === "phx_reply" && !joined) {
         if (msg.payload?.status !== "ok") {
           clearTimeout(timer);

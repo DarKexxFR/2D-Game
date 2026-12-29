@@ -8,6 +8,7 @@ export const STORAGE_KEYS = {
   leaderboard: "survivor_lb_v1",
   cloudCode: "survivor_cloud_code",
   dailyBest: "survivor_daily_best",
+  authPkce: "survivor_auth_pkce", // connexion Google / Discord en cours : secret attendu au retour
   auth: "survivor_auth", // session de connexion (Google ou e-mail), facultative
   accountSync: "survivor_account_sync", // dernière version échangée avec le compte (anti-écrasement)
   app: "survivor_app", // état propre à l'appareil : abonnement aux notifications (voir services/appState.js)
@@ -470,7 +471,12 @@ export const ADS = {
 
 // Duel (voir systems/versus.js) : chaque joueur joue sa propre partie de survie, le dernier en vie
 // gagne et empoche l'XP et l'or des deux parties. Sur un écran : écran scindé en deux.
+// Récompenses de fin de partie : garde-fou contre une valeur aberrante (bug, ou autre joueur qui triche)
+export const REWARD_LIMITS = { xp: 100_000_000, gold: 10_000_000 };
+
 export const VERSUS = {
+  // Duel en ligne : gains annoncés par l'adversaire, plafonnés selon la durée (très au-dessus d'une vraie partie)
+  rivalPrize: { goldPerMinute: 5000, xpBase: 50_000, xpPerWaveSquared: 15_000, spareWaves: 3 },
   pickSeconds: 12, // choix d'amélioration en duel : au-delà, la carte surlignée est prise (pas de blocage)
   endDelayMs: 1200, // entre la mort du perdant et l'écran du vainqueur
   colors: ["#00ffff", "#ff2a6d"],
@@ -494,7 +500,7 @@ export const VERSUS = {
 // échoue (réseau strict), les messages passent par Supabase. Chaque joueur fait tourner sa partie
 // et envoie seulement ses statistiques (vague, PV, score...) à l'adversaire.
 export const NET = {
-  codeLength: 4,
+  codeLength: 6,
   statsPerSecond: 4, // statistiques envoyées à l'adversaire
   // Aperçu en direct : scène (vaisseau, ennemis proches) envoyée à l'adversaire, qui la redessine en petit
   viewPerSecond: 8, // connexion directe
