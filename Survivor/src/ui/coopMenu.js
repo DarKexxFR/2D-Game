@@ -25,6 +25,7 @@ import { normalizeCode } from "../services/netplay.js";
 import { $, el, setText } from "./dom.js";
 import { icon } from "./icons.js";
 import { getPseudo } from "./mainMenu.js";
+import { safeName } from "../utils/safe.js";
 import { currentScreen, showScreen } from "./screens.js";
 
 const JOIN_ERRORS = {
@@ -59,6 +60,10 @@ let seats = /** @type {Seat[]} */ ([]);
 let readyTimer = null;
 let lobbyNames = /** @type {string[]} */ ([]);
 let keepAlive = null;
+
+/** Pseudos envoyés par l'hôte. */
+const safeNames = (names) =>
+  Array.isArray(names) ? names.slice(0, COOP.maxPlayers).map((n) => safeName(n)) : [];
 
 /** @param {CoopHooks} h */
 export function initCoopMenu(h) {
@@ -280,7 +285,7 @@ function onMessage(from, msg) {
   if (msg.t === "linked") {
     if (phase === "lobby") setStatus("Connecté ! En attente du lancement par l'hôte…");
   } else if (msg.t === "lobby") {
-    lobbyNames = msg.names || [];
+    lobbyNames = safeNames(msg.names);
     if (currentScreen() === "coopMenu") renderLobby();
   } else if (msg.t === "prep") {
     phase = "preparing";
@@ -294,7 +299,7 @@ function onMessage(from, msg) {
       return;
     }
     phase = "playing";
-    hooks.startGuest({ slot, names: msg.names });
+    hooks.startGuest({ slot, names: safeNames(msg.names) });
   } else if (phase === "playing") hooks.onHostMessage(msg);
 }
 

@@ -1,5 +1,6 @@
 // Amis : profil (pseudo, code ami), présence et demandes d'ami (fonctions de supabase/schema.sql),
-// puis défis en direct. Chaque joueur connecté écoute son canal Realtime « amis-<id> ». Défier un ami
+// puis défis en direct. Chaque joueur connecté écoute son canal Realtime « amis-<clé> » : la clé
+// secrète, donnée par friends_sync à ses seuls amis, change quand un ami est retiré. Défier un ami
 // = créer une partie de duel (services/netplay.js) et lui envoyer son code sur ce canal ; il répond sur
 // le même canal. Le duel lancé est le duel en ligne habituel, classé ELO (les deux sont connectés).
 
@@ -19,7 +20,8 @@ let opts = {
   onInviteGone() {}, // défi annulé par l'ami ou expiré
 };
 let inbox = null; // canal de ce joueur
-let inboxUser = null;
+let inboxKey = null;
+let myChannel = ""; // clé de son propre canal (friends_sync)
 let syncTimer = null;
 let syncing = null;
 /** @type {{ from: string, name: string, room: string, timer?: ReturnType<typeof setTimeout> } | null} */
@@ -50,7 +52,8 @@ function restart() {
   syncTimer = null;
   inbox?.close();
   inbox = null;
-  inboxUser = null;
+  inboxKey = null;
+  myChannel = "";
   cancelChallenge();
   dropInvite();
   Object.assign(friends, { code: "", list: [], incoming: [], outgoing: [], loaded: false });
@@ -58,7 +61,6 @@ function restart() {
   if (!canUseFriends()) return;
   syncFriends();
   syncTimer = setInterval(syncFriends, FRIENDS.syncMs);
-  openInbox(myId());
 }
 
 /** Signale sa présence et récupère amis et demandes. */
@@ -81,6 +83,15 @@ export function syncFriends() {
         outgoing: data.outgoing || [],
         loaded: true,
       });
+      // Base pas encore à jour (supabase/schema.sql) : ancien canal, au nom du joueur
+      const channel = data.channel || myId();
+      if (channel !== myChannel) {
+        myChannel = channel;
+        inbox?.close();
+        inbox = null;
+        inboxKey = null;
+        openInbox(channel);
+      }
       opts.onChange();
     } catch (err) {
       console.warn("Liste d'amis indisponible :", err);
@@ -105,28 +116,35 @@ async function call(name, args) {
 /** Demande d'ami par pseudo ou code ami. Renvoie { status: "sent" | "accepted", name }. */
 export async function requestFriend(query) {
   const res = await call("friend_request", { p_query: query.trim() });
-  poke(res.id);
   await syncFriends();
+  poke(res.id);
   return res;
 }
 
 export async function respondFriend(id, accept) {
   await call("friend_respond", { p_id: id, p_accept: accept });
-  poke(id);
   await syncFriends();
+  poke(id);
 }
 
 /** Retire un ami ou annule une demande envoyée. */
 export async function removeFriend(id) {
+  const channel = channelOf(id); // plus dans la liste ensuite
   await call("friend_remove", { p_id: id });
-  poke(id);
+  poke(id, channel);
   await syncFriends();
 }
 
+/** Clé du canal d'un ami ; sinon son identifiant : sa sonnette publique. */
+function channelOf(id) {
+  const f = friends.list.find((x) => x.id === id);
+  return f?.channel || id;
+}
+
 /** Prévient l'autre joueur (s'il a le jeu ouvert) que sa liste a changé. */
-function poke(id) {
-  if (!id) return;
-  joinChannel(`amis-${id}`, () => {})
+function poke(id, channel = channelOf(id)) {
+  if (!channel) return;
+  joinChannel(`amis-${channel}`, () => {})
     .then((ch) => {
       ch.send("sync", { from: myId() });
       ch.close();
@@ -136,21 +154,34 @@ function poke(id) {
 
 // --- CANAL DU JOUEUR : défis reçus ---
 
-function openInbox(user) {
-  if (!user || inboxUser === user) return;
-  inboxUser = user;
+function openInbox(key) {
+  if (!key || inboxKey === key) return;
+  inboxKey = key;
   const retry = () => {
-    if (inboxUser !== user) return;
+    if (inboxKey !== key) return;
     inbox = null;
-    inboxUser = null;
-    setTimeout(() => myId() === user && openInbox(user), FRIENDS.resendMs);
+    inboxKey = null;
+    setTimeout(() => myChannel === key && openInbox(key), FRIENDS.resendMs);
   };
-  joinChannel(`amis-${user}`, onInbox, retry)
+  // Canal public au nom du joueur : simple sonnette (« ta liste a changé »), pour qu'un inconnu puisse signaler
+  // sa demande d'ami. Rien d'autre n'y est écouté.
+  const bell = `amis-${myId()}`;
+  const also = key === myId() ? {} : { [bell]: (event) => event === "sync" && onBell() };
+  joinChannel(`amis-${key}`, onInbox, retry, also)
     .then((ch) => {
-      if (inboxUser === user) inbox = ch;
+      if (inboxKey === key) inbox = ch;
       else ch.close();
     })
     .catch(retry);
+}
+
+let lastBell = 0;
+
+/** Sonnette : relit la liste, au plus une fois toutes les 3 s (n'importe qui peut sonner). */
+function onBell() {
+  if (Date.now() - lastBell < 3000) return;
+  lastBell = Date.now();
+  syncFriends();
 }
 
 const isFriend = (id) => friends.list.some((f) => f.id === id);
@@ -207,7 +238,9 @@ export async function sendChallenge(friend, room, onAnswer) {
   cancelChallenge();
   const mine = { room, timers: [], channel: null };
   challenge = mine;
-  const channel = await joinChannel(`amis-${friend.id}`, (event, data) => {
+  await syncFriends(); // clé du canal de l'ami à jour
+  if (challenge !== mine) return;
+  const channel = await joinChannel(`amis-${channelOf(friend.id)}`, (event, data) => {
     if (event !== "reply" || challenge !== mine || data?.to !== myId() || data.room !== room) return;
     endChallenge(false);
     onAnswer(data.answer);

@@ -3,7 +3,7 @@
 // La progression est rangée dans le navigateur (localStorage), et chaque domaine a la sienne :
 // last-pulse.com ne voit pas celle de darkexxfr.github.io. Ce script (classique, chargé avant
 // le jeu) fait donc passer les données d'un domaine à l'autre :
-//  - sur l'ancienne adresse : il emporte toutes les clés « survivor_* » dans l'URL de la nouvelle
+//  - sur l'ancienne adresse : il emporte la progression et les réglages dans l'URL de la nouvelle
 //    (#transfer=...), une seule fois ; ensuite il redirige simplement ;
 //  - sur la nouvelle adresse : il les réécrit avant que le jeu ne les lise, puis nettoie l'URL.
 // Rien n'est envoyé à un serveur : le fragment après # reste dans le navigateur.
@@ -14,10 +14,16 @@
   var REDIRECT_ENABLED = false;
   var NEW_ORIGIN = "https://last-pulse.com";
   var OLD_HOSTS = ["darkexxfr.github.io"];
-  var PREFIX = "survivor_";
   var MOVED_KEY = "survivor_moved"; // ancienne adresse : progression déjà emportée
-  // La session de connexion ne voyage pas dans l'URL : il suffit de se reconnecter.
-  var SKIPPED_KEYS = ["survivor_auth", MOVED_KEY];
+  // Seules clés qui voyagent : la progression et les réglages. Ni la session, ni le code de sauvegarde, ni l'état de
+  // synchronisation : un lien piégé pourrait sinon envoyer la progression du joueur vers le code d'un autre.
+  var MOVED_KEYS = [
+    "survivor_save_v11",
+    "survivor_pseudo",
+    "survivor_settings",
+    "survivor_lb_v1",
+    "survivor_daily_best",
+  ];
 
   function storage() {
     try {
@@ -31,7 +37,7 @@
     var data = {};
     for (var i = 0; i < store.length; i++) {
       var key = store.key(i);
-      if (key.indexOf(PREFIX) === 0 && SKIPPED_KEYS.indexOf(key) < 0) data[key] = store.getItem(key);
+      if (MOVED_KEYS.indexOf(key) >= 0) data[key] = store.getItem(key);
     }
     return data;
   }
@@ -74,7 +80,7 @@
     location.replace(target);
   }
 
-  /** Nouvelle adresse : réécrit la progression transférée (en demandant si une existe déjà). */
+  /** Nouvelle adresse : réécrit la progression transférée (toujours après accord du joueur). */
   function importTransfer(store) {
     var match = location.hash.match(/^#transfer=([A-Za-z0-9_-]+)$/);
     if (!match) return;
@@ -89,18 +95,18 @@
     }
     var save = "survivor_save_v11";
     var here = store.getItem(save);
-    if (here && data[save] && here !== data[save]) {
-      var keep = confirm(
-        "Ta progression de l'ancienne adresse est arrivée (" +
-          saveSummary(data[save]) +
-          ").\nUne autre progression existe déjà ici (" +
-          saveSummary(here) +
-          ").\n\nOK : garder l'ancienne adresse · Annuler : garder celle d'ici",
-      );
-      if (!keep) return;
-    }
+    if (!data || typeof data !== "object") return;
+    if (here && here === data[save]) return;
+    // Toujours demander : le lien a pu être fabriqué par quelqu'un d'autre
+    var question = "Une progression arrive de l'ancienne adresse (" + saveSummary(data[save]) + ").\n";
+    question += here
+      ? "Une autre progression existe déjà ici (" +
+        saveSummary(here) +
+        ").\n\nOK : garder l'ancienne adresse · Annuler : garder celle d'ici"
+      : "\nOK : la récupérer · Annuler : l'ignorer (si tu n'as rien demandé)";
+    if (!confirm(question)) return;
     for (var key in data) {
-      if (key.indexOf(PREFIX) === 0 && SKIPPED_KEYS.indexOf(key) < 0) store.setItem(key, data[key]);
+      if (MOVED_KEYS.indexOf(key) >= 0 && typeof data[key] === "string") store.setItem(key, data[key]);
     }
   }
 

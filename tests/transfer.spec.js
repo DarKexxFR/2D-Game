@@ -38,6 +38,7 @@ async function serveBothDomains(page, { redirect }) {
 }
 
 test("nouvelle adresse : la progression transférée est importée et l'URL nettoyée", async ({ page }) => {
+  page.on("dialog", (d) => d.accept());
   const save = { level: 7, gold: 4321, lastFreeChest: Date.now() };
   await page.goto(
     `/#transfer=${encode({ survivor_save_v11: JSON.stringify(save), survivor_pseudo: "Zoé" })}`,
@@ -45,6 +46,23 @@ test("nouvelle adresse : la progression transférée est importée et l'URL nett
   await expect(page.locator("#acGoldDisplay")).toHaveText("4321");
   await expect(page.locator("#playerPseudo")).toHaveValue("Zoé");
   expect(new URL(page.url()).hash).toBe("");
+});
+
+test("lien piégé : rien n'est importé sans accord, et jamais le code de sauvegarde", async ({ page }) => {
+  let accept = false;
+  page.on("dialog", (d) => (accept ? d.accept() : d.dismiss()));
+  const link = encode({ survivor_cloud_code: "PRTE-PRTE-PRTE", survivor_pseudo: "Pirate" });
+  const stored = () =>
+    page.evaluate(() =>
+      [localStorage.survivor_cloud_code, localStorage.survivor_pseudo].map((v) => v ?? null),
+    );
+  await page.goto("/legal.html");
+  await page.goto(`/#transfer=${link}`);
+  expect(await stored()).toEqual([null, null]);
+  accept = true;
+  await page.goto("/legal.html");
+  await page.goto(`/#transfer=${link}`);
+  expect(await stored()).toEqual([null, "Pirate"]);
 });
 
 for (const accept of [true, false]) {
@@ -82,6 +100,7 @@ test("déménagement complet : ancienne adresse → last-pulse.com avec la progr
   page,
 }) => {
   await serveBothDomains(page, { redirect: true });
+  page.on("dialog", (d) => d.accept());
   // Progression enregistrée sur l'ancienne adresse
   await page.goto(`${OLD}legal.html`);
   await page.evaluate(() => {

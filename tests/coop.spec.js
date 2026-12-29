@@ -57,7 +57,7 @@ async function startCoop(page, browser, names, net = {}, realtime = fakeRealtime
   const errors = [];
   await openCoopMenu(page, realtime, names[0], net);
   await page.locator("#btnCoopHost").click();
-  await expect(page.locator("#coopRoomCode")).toHaveText(/^[A-Z2-9]{4}$/);
+  await expect(page.locator("#coopRoomCode")).toHaveText(/^[A-Z2-9]{6}$/);
   const code = await page.locator("#coopRoomCode").textContent();
   const guests = [];
   for (const name of names.slice(1)) guests.push(await newGuest(browser, realtime, name, code, net, errors));
@@ -274,7 +274,7 @@ test("coop en ligne : 4 joueurs au plus, un code inconnu est signalé", async ({
   const errors = [];
   await openCoopMenu(page, realtime, "Hote");
   await page.locator("#btnCoopHost").click();
-  await expect(page.locator("#coopRoomCode")).toHaveText(/^[A-Z2-9]{4}$/);
+  await expect(page.locator("#coopRoomCode")).toHaveText(/^[A-Z2-9]{6}$/);
   const code = await page.locator("#coopRoomCode").textContent();
   for (const name of ["J2", "J3", "J4"]) await newGuest(browser, realtime, name, code, {}, errors);
   await expect(page.locator("#coopLobby li")).toHaveCount(4);

@@ -1,4 +1,13 @@
 -- Classement mondial de Survivor.
+-- Se relance sans risque en entier après une mise à jour.
+--
+-- DROITS : par défaut Supabase donne tout à anon et authenticated sur chaque nouvelle table ou fonction, et
+-- « revoke ... from public » ne le retire PAS. On coupe ce défaut ici ; la fin du fichier remet à plat les droits
+-- de chaque fonction. Nouvelle fonction = une ligne dans cette liste, sinon personne ne peut l'appeler.
+alter default privileges in schema public revoke all on tables from anon, authenticated;
+alter default privileges in schema public revoke all on sequences from anon, authenticated;
+alter default privileges in schema public revoke execute on functions from anon, authenticated;
+
 -- À coller une seule fois dans Supabase : SQL Editor → New query → Run.
 
 create table if not exists public.scores (
@@ -10,6 +19,7 @@ create table if not exists public.scores (
   created_at timestamptz not null default now()
 );
 
+create index if not exists scores_name_idx on public.scores (lower(name), created_at);
 create index if not exists scores_xp_idx on public.scores (xp desc);
 
 -- Sécurité : tout le monde peut lire et ajouter un score,
@@ -24,17 +34,28 @@ drop policy if exists "Ajout public" on public.scores;
 create policy "Ajout public" on public.scores
   for insert to anon with check (true);
 
-revoke all on public.scores from anon;
-grant select, insert on public.scores to anon;
+revoke all on public.scores from anon, authenticated;
+grant select on public.scores to anon;
+-- Colonnes que le jeu écrit, et elles seules : la date vient toujours du serveur
+grant insert (name, wave, xp, lvl) on public.scores to anon;
 
 -- Garde-fou anti-spam : 1 score maximum toutes les 10 secondes par pseudo.
 create or replace function public.scores_rate_limit() returns trigger
-language plpgsql as $$
+language plpgsql set search_path = public as $$
 begin
+  new.name := btrim(new.name);
+  new.created_at := now();
+  -- Longueur réelle (la contrainte de la table ignore les espaces) et partie plausible : bornes au moins deux
+  -- fois au-dessus des meilleures parties connues. Freine la triche grossière, pas un tricheur appliqué.
+  if char_length(new.name) not between 1 and 12 or new.name ~ '[[:cntrl:]]'
+     or new.wave > 300 or new.lvl > 40 + 2 * new.wave
+     or new.xp > 50000 + 15000 * new.wave::bigint * new.wave then
+    raise exception 'Score refusé';
+  end if;
   if exists (
     select 1 from public.scores
     where lower(name) = lower(new.name)
-      and created_at > now() - interval '10 seconds'
+      and created_at between now() - interval '10 seconds' and now()
   ) then
     raise exception 'Trop de scores envoyés, réessaie plus tard';
   end if;
@@ -51,6 +72,7 @@ create or replace view public.leaderboard with (security_invoker = true) as
   from public.scores
   order by lower(name), xp desc;
 
+revoke all on public.leaderboard from anon, authenticated;
 grant select on public.leaderboard to anon;
 
 -- =====================================================================
@@ -66,6 +88,7 @@ create table if not exists public.nightmare_scores (
   created_at timestamptz not null default now()
 );
 
+create index if not exists nightmare_scores_name_idx on public.nightmare_scores (lower(name), created_at);
 create index if not exists nightmare_scores_xp_idx on public.nightmare_scores (xp desc);
 
 alter table public.nightmare_scores enable row level security;
@@ -76,16 +99,27 @@ create policy "Lecture publique" on public.nightmare_scores for select to anon u
 drop policy if exists "Ajout public" on public.nightmare_scores;
 create policy "Ajout public" on public.nightmare_scores for insert to anon with check (true);
 
-revoke all on public.nightmare_scores from anon;
-grant select, insert on public.nightmare_scores to anon;
+revoke all on public.nightmare_scores from anon, authenticated;
+grant select on public.nightmare_scores to anon;
+-- Colonnes que le jeu écrit, et elles seules : la date vient toujours du serveur
+grant insert (name, wave, xp, lvl) on public.nightmare_scores to anon;
 
 create or replace function public.nightmare_scores_rate_limit() returns trigger
-language plpgsql as $$
+language plpgsql set search_path = public as $$
 begin
+  new.name := btrim(new.name);
+  new.created_at := now();
+  -- Longueur réelle (la contrainte de la table ignore les espaces) et partie plausible : bornes au moins deux
+  -- fois au-dessus des meilleures parties connues. Freine la triche grossière, pas un tricheur appliqué.
+  if char_length(new.name) not between 1 and 12 or new.name ~ '[[:cntrl:]]'
+     or new.wave > 300 or new.lvl > 40 + 2 * new.wave
+     or new.xp > 50000 + 15000 * new.wave::bigint * new.wave then
+    raise exception 'Score refusé';
+  end if;
   if exists (
     select 1 from public.nightmare_scores
     where lower(name) = lower(new.name)
-      and created_at > now() - interval '10 seconds'
+      and created_at between now() - interval '10 seconds' and now()
   ) then
     raise exception 'Trop de scores envoyés, réessaie plus tard';
   end if;
@@ -101,6 +135,7 @@ create or replace view public.nightmare_leaderboard with (security_invoker = tru
   from public.nightmare_scores
   order by lower(name), xp desc;
 
+revoke all on public.nightmare_leaderboard from anon, authenticated;
 grant select on public.nightmare_leaderboard to anon;
 
 -- =====================================================================
@@ -115,8 +150,12 @@ create table if not exists public.cloud_saves (
   updated_at timestamptz not null default now()
 );
 
+alter table public.cloud_saves add column if not exists created_at timestamptz not null default '2026-01-01';
+alter table public.cloud_saves alter column created_at set default now();
+create index if not exists cloud_saves_created_idx on public.cloud_saves (created_at);
+
 alter table public.cloud_saves enable row level security;
-revoke all on public.cloud_saves from anon;
+revoke all on public.cloud_saves from anon, authenticated;
 
 create or replace function public.save_progress(p_code text, p_data jsonb) returns void
 language plpgsql security definer set search_path = public as $$
@@ -124,13 +163,18 @@ begin
   if p_code !~ '^[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$' then
     raise exception 'Code invalide';
   end if;
-  if octet_length(p_data::text) > 200000 then
+  if octet_length(p_data::text) > 64000 then
     raise exception 'Sauvegarde trop volumineuse';
   end if;
   if exists (
     select 1 from cloud_saves where code = p_code and updated_at > now() - interval '2 seconds'
   ) then
     raise exception 'Trop de sauvegardes, réessaie plus tard';
+  end if;
+  -- Codes inventés à la chaîne : la base ne doit pas pouvoir être remplie (un code existant marche toujours)
+  if not exists (select 1 from cloud_saves where code = p_code)
+     and (select count(*) from cloud_saves where created_at > now() - interval '1 hour') >= 200 then
+    raise exception 'Trop de nouveaux codes, réessaie plus tard';
   end if;
   insert into cloud_saves (code, data, updated_at) values (p_code, p_data, now())
   on conflict (code) do update set data = excluded.data, updated_at = now();
@@ -167,7 +211,7 @@ begin
   if auth.uid() is null then
     raise exception 'Non connecté';
   end if;
-  if octet_length(p_data::text) > 200000 then
+  if octet_length(p_data::text) > 64000 then
     raise exception 'Sauvegarde trop volumineuse';
   end if;
   if exists (
@@ -213,6 +257,7 @@ create table if not exists public.daily_scores (
   check (day between (now() at time zone 'utc')::date - 1 and (now() at time zone 'utc')::date)
 );
 
+create index if not exists daily_scores_name_idx on public.daily_scores (lower(name), created_at);
 create index if not exists daily_scores_day_xp_idx on public.daily_scores (day, xp desc);
 
 alter table public.daily_scores enable row level security;
@@ -223,16 +268,27 @@ create policy "Lecture publique" on public.daily_scores for select to anon using
 drop policy if exists "Ajout public" on public.daily_scores;
 create policy "Ajout public" on public.daily_scores for insert to anon with check (true);
 
-revoke all on public.daily_scores from anon;
-grant select, insert on public.daily_scores to anon;
+revoke all on public.daily_scores from anon, authenticated;
+grant select on public.daily_scores to anon;
+-- Colonnes que le jeu écrit, et elles seules : la date vient toujours du serveur
+grant insert (day, name, wave, xp, lvl) on public.daily_scores to anon;
 
 create or replace function public.daily_scores_rate_limit() returns trigger
-language plpgsql as $$
+language plpgsql set search_path = public as $$
 begin
+  new.name := btrim(new.name);
+  new.created_at := now();
+  -- Longueur réelle (la contrainte de la table ignore les espaces) et partie plausible : bornes au moins deux
+  -- fois au-dessus des meilleures parties connues. Freine la triche grossière, pas un tricheur appliqué.
+  if char_length(new.name) not between 1 and 12 or new.name ~ '[[:cntrl:]]'
+     or new.wave > 300 or new.lvl > 40 + 2 * new.wave
+     or new.xp > 50000 + 15000 * new.wave::bigint * new.wave then
+    raise exception 'Score refusé';
+  end if;
   if exists (
     select 1 from public.daily_scores
     where lower(name) = lower(new.name)
-      and created_at > now() - interval '10 seconds'
+      and created_at between now() - interval '10 seconds' and now()
   ) then
     raise exception 'Trop de scores envoyés, réessaie plus tard';
   end if;
@@ -249,6 +305,7 @@ create or replace view public.daily_leaderboard with (security_invoker = true) a
   from public.daily_scores
   order by day, lower(name), xp desc;
 
+revoke all on public.daily_leaderboard from anon, authenticated;
 grant select on public.daily_leaderboard to anon;
 
 -- =====================================================================
@@ -286,6 +343,9 @@ create table if not exists public.duel_matches (
   delta int not null,
   created_at timestamptz not null default now()
 );
+
+create index if not exists duel_matches_winner_idx on public.duel_matches (winner, created_at);
+create index if not exists duel_matches_loser_idx on public.duel_matches (loser, created_at);
 
 alter table public.duel_ratings enable row level security;
 alter table public.duel_reports enable row level security;
@@ -351,7 +411,16 @@ begin
     select count(*) from duel_matches
     where created_at > now() - interval '24 hours' and delta > 0
       and ((winner = w.user_id and loser = l.user_id) or (winner = l.user_id and loser = w.user_id))
-  ) >= 5;
+  ) >= 5
+  -- Comptes secondaires : au plus 20 victoires comptées par joueur en 24 h
+  or (
+    select count(*) from duel_matches
+    where created_at > now() - interval '24 hours' and delta > 0 and winner = w.user_id
+  ) >= 20;
+  -- Adversaire dont le compte a moins de 24 h : le duel rapporte quatre fois moins
+  if exists (select 1 from auth.users where id = l.user_id and created_at > now() - interval '24 hours') then
+    d := ceil(d / 4.0);
+  end if;
   d := case when farmed then 0 else greatest(least(d, l.rating - 100), 0) end;
   update duel_ratings set rating = rating + d, wins = wins + (not farmed)::int, updated_at = now()
   where user_id = w.user_id;
@@ -414,6 +483,9 @@ create table if not exists public.player_profiles (
   status text not null default 'menu' check (status in ('menu', 'jeu', 'duel')),
   last_seen timestamptz not null default now()
 );
+-- Clé du canal Realtime du joueur, connue de ses seuls amis (les canaux sont publics : sans elle, n'importe qui
+-- pourrait l'écouter ou imiter un défi). Changée quand un ami est retiré.
+alter table public.player_profiles add column if not exists channel uuid not null default gen_random_uuid();
 create index if not exists player_profiles_name_idx on public.player_profiles (lower(name));
 
 -- Une ligne par paire : demande en attente (accepted = false) ou amitié (accepted = true)
@@ -462,9 +534,10 @@ begin
   end if;
   return jsonb_build_object(
     'code', (select friend_code from player_profiles where user_id = me),
+    'channel', (select channel from player_profiles where user_id = me),
     'friends', coalesce((
       select jsonb_agg(jsonb_build_object(
-          'id', p.user_id, 'name', p.name, 'online', p.last_seen > now() - fresh,
+          'id', p.user_id, 'channel', p.channel, 'name', p.name, 'online', p.last_seen > now() - fresh,
           'status', p.status, 'rating', r.rating
         ) order by p.last_seen > now() - fresh desc, lower(p.name))
       from friendships f
@@ -557,9 +630,14 @@ $$;
 
 -- Retire un ami, ou annule une demande envoyée
 create or replace function public.friend_remove(p_id uuid) returns void
-language sql security definer set search_path = public as $$
+language plpgsql security definer set search_path = public as $$
+begin
   delete from friendships
   where (requester = auth.uid() and addressee = p_id) or (requester = p_id and addressee = auth.uid());
+  if found then
+    update player_profiles set channel = gen_random_uuid() where user_id in (auth.uid(), p_id);
+  end if;
+end;
 $$;
 
 revoke all on function public.friends_sync(text, text) from public;
@@ -625,7 +703,7 @@ revoke all on public.push_subscriptions, public.push_reminders from anon, authen
 -- Seuls les services de notification des navigateurs sont acceptés (Chrome / Android, Firefox,
 -- Safari / iPhone, Edge / Windows) : la fonction d'envoi ne contacte jamais une autre adresse.
 create or replace function public.push_endpoint_ok(p text) returns boolean
-language sql immutable as $$
+language sql immutable set search_path = public as $$
   select p ~ '^https://(fcm\.googleapis\.com|updates\.push\.services\.mozilla\.com|[a-z0-9.-]+\.push\.apple\.com|[a-z0-9.-]+\.notify\.windows\.com)/'
 $$;
 
@@ -877,6 +955,8 @@ $$;
 alter table public.scores add column if not exists pulse int not null default 0;
 alter table public.nightmare_scores add column if not exists pulse int not null default 0;
 
+grant insert (pulse) on public.scores, public.nightmare_scores to anon;
+
 -- Une pulsation suit forcément la vague 30 : pulsation N => vague 30 + N au moins
 do $$ begin
   alter table public.scores add constraint scores_pulse_check check (pulse between 0 and 1000 and (pulse = 0 or wave >= 30 + pulse));
@@ -896,6 +976,7 @@ create or replace view public.season_leaderboard with (security_invoker = true) 
   where created_at >= date_trunc('month', now() at time zone 'utc') at time zone 'utc'
   order by lower(name), xp desc;
 
+revoke all on public.season_leaderboard from anon, authenticated;
 grant select on public.season_leaderboard to anon;
 
 -- Endless Pulse : meilleure partie de chaque joueur (Normal et Cauchemar), par pulsations puis XP
@@ -908,6 +989,7 @@ create or replace view public.endless_leaderboard with (security_invoker = true)
   ) s
   order by lower(name), pulse desc, xp desc;
 
+revoke all on public.endless_leaderboard from anon, authenticated;
 grant select on public.endless_leaderboard to anon;
 
 -- =====================================================================
@@ -989,7 +1071,8 @@ begin
   select * into s from analytics_sessions where id = p_session;
   if not found then
     if (select count(*) from analytics_sessions
-        where device = p_device and started_at > now() - interval '1 hour') >= 30 then
+        where device = p_device and started_at > now() - interval '1 hour') >= 30
+       or (select count(*) from analytics_sessions where started_at > now() - interval '1 hour') >= 3000 then
       return;
     end if;
     insert into analytics_devices (device) values (p_device)
@@ -1245,7 +1328,7 @@ alter table public.error_devices enable row level security;
 alter table public.error_reports enable row level security;
 revoke all on public.error_groups, public.error_devices, public.error_reports from anon, authenticated;
 
--- Un rapport d'erreur. Valeurs bornées ; au plus 20 rapports par appareil et par heure, 1000 en tout par heure.
+-- Un rapport d'erreur. Valeurs bornées ; au plus 20 rapports par appareil et par heure, 200 en tout par heure.
 create or replace function public.report_error(
   p_id uuid, p_device uuid, p_session uuid, p_kind text, p_fingerprint text, p_message text, p_stack text,
   p_build text, p_occurred_at timestamptz, p_count int, p_context jsonb, p_journal jsonb, p_device_info jsonb
@@ -1263,7 +1346,7 @@ begin
   end if;
   if exists (select 1 from error_reports where id = p_id) then return; end if;
   if (select count(*) from error_reports where device = p_device and created_at > now() - interval '1 hour') >= 20
-     or (select count(*) from error_reports where created_at > now() - interval '1 hour') >= 1000 then
+     or (select count(*) from error_reports where created_at > now() - interval '1 hour') >= 200 then
     return;
   end if;
   -- Morceaux trop gros ou mal formés : remplacés par une valeur vide plutôt que refusés
@@ -1385,3 +1468,47 @@ grant execute on function public.report_error(uuid, uuid, uuid, text, text, text
 grant execute on function public.admin_errors(int) to authenticated;
 grant execute on function public.admin_error_resolve(text, boolean) to authenticated;
 grant execute on function public.admin_error_reports(text) to authenticated;
+
+-- =====================================================================
+-- Droits des fonctions, remis à plat à chaque exécution (voir DROITS en tête de fichier) : tout est retiré à
+-- anon et authenticated, puis chacun ne reçoit que ce que le jeu appelle. Le serveur (service_role) garde tout.
+-- =====================================================================
+
+do $$
+declare
+  f regprocedure;
+begin
+  for f in select p.oid::regprocedure from pg_proc p
+           where p.pronamespace = 'public'::regnamespace and p.prokind = 'f'
+             and not exists (select 1 from pg_depend d where d.objid = p.oid and d.deptype = 'e') loop
+    execute format('revoke execute on function %s from public, anon, authenticated', f);
+  end loop;
+end $$;
+
+-- Sans compte ou avec
+grant execute on function
+  public.save_progress(text, jsonb),
+  public.load_progress(text),
+  public.get_duel_ranking(int),
+  public.push_subscribe(text, text, text, text[], jsonb),
+  public.push_unsubscribe(text),
+  public.track_session(uuid, uuid, int, int, int, boolean, boolean, boolean, text, text),
+  public.track_run(uuid, uuid, text, text, int, int, int, int, int, text, text, text, boolean),
+  public.report_error(uuid, uuid, uuid, text, text, text, text, text, timestamptz, int, jsonb, jsonb, jsonb)
+  to anon, authenticated;
+
+-- Joueurs connectés seulement (les fonctions admin_* vérifient en plus analytics_admins)
+grant execute on function
+  public.save_account_progress(jsonb),
+  public.load_account_progress(),
+  public.delete_account_progress(),
+  public.report_duel(uuid, boolean, text),
+  public.friends_sync(text, text),
+  public.friend_request(text),
+  public.friend_respond(uuid, boolean),
+  public.friend_remove(uuid),
+  public.admin_stats(int, text),
+  public.admin_errors(int),
+  public.admin_error_reports(text),
+  public.admin_error_resolve(text, boolean)
+  to authenticated;

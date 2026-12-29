@@ -2,8 +2,10 @@
 // de Supabase, sans bibliothèque. On peut toujours jouer sans compte ; la connexion sert
 // à retrouver sa progression sur tous ses appareils (voir services/accountSync.js).
 //
-// Google / Discord : redirection vers le service puis retour sur le jeu avec la session dans l'URL (#access_token=...).
-// E-mail : Supabase envoie un code à 6 chiffres (ou un lien, selon le modèle d'e-mail) à saisir dans le jeu.
+// Google / Discord : redirection vers le service puis retour sur le jeu avec un code à usage unique (?code=...),
+// échangé contre la session grâce à un secret resté sur cet appareil (PKCE). Une session posée directement dans
+// l'URL (#access_token=...) est refusée : un lien piégé pourrait connecter le joueur au compte d'un autre.
+// E-mail : Supabase envoie un code à 6 chiffres à saisir dans le jeu.
 
 import { STORAGE_KEYS } from "../config.js";
 import { authRequest, authUrl, isOnlineEnabled } from "./supabase.js";
@@ -46,7 +48,7 @@ function toSession(data, user = data.user) {
 }
 
 /**
- * Au démarrage : récupère la session revenue de Google / Discord (ou d'un lien reçu par e-mail) dans l'URL,
+ * Au démarrage : termine la connexion revenue de Google / Discord,
  * sinon celle enregistrée. Renvoie true si le joueur vient de se connecter par redirection.
  */
 export async function initAuth() {
@@ -56,21 +58,48 @@ export async function initAuth() {
     session = null;
   }
   if (!isOnlineEnabled()) return false;
-  const params = new URLSearchParams(location.hash.slice(1));
-  if (!params.has("access_token") && !params.has("error_description")) return false;
-  history.replaceState(null, "", location.pathname + location.search); // nettoie l'URL
-  if (!params.has("access_token")) {
-    console.warn("Connexion refusée :", params.get("error_description"));
+  const hash = new URLSearchParams(location.hash.slice(1));
+  const query = new URLSearchParams(location.search);
+  const error = query.get("error_description") || hash.get("error_description");
+  const code = query.get("code");
+  if (!code && !error && !hash.has("access_token")) return false;
+  history.replaceState(null, "", location.pathname); // nettoie l'URL
+  const verifier = takeVerifier();
+  if (error) {
+    console.warn("Connexion refusée :", error);
+    return false;
+  }
+  if (!code || !verifier) {
+    console.warn("Connexion ignorée : elle n'a pas été demandée depuis cet appareil");
     return false;
   }
   try {
-    const data = Object.fromEntries(params);
-    const res = await authRequest("user", { token: data.access_token });
-    setSession(toSession(data, await res.json()));
+    const res = await authRequest("token?grant_type=pkce", {
+      method: "POST",
+      body: JSON.stringify({ auth_code: code, code_verifier: verifier }),
+    });
+    setSession(toSession(await res.json()));
     return true;
   } catch (err) {
     console.warn("Connexion impossible :", err);
     return false;
+  }
+}
+
+const base64Url = (bytes) =>
+  btoa(String.fromCharCode(...bytes))
+    .replace(/\+/g, "-")
+    .replace(/\//g, "_")
+    .replace(/=+$/, "");
+
+/** Secret de la connexion en cours, lu une seule fois. */
+function takeVerifier() {
+  try {
+    const verifier = localStorage.getItem(STORAGE_KEYS.authPkce);
+    localStorage.removeItem(STORAGE_KEYS.authPkce);
+    return verifier;
+  } catch {
+    return null;
   }
 }
 
@@ -80,8 +109,17 @@ function returnUrl() {
 }
 
 /** Connexion par un service externe (« google », « discord ») activé dans Supabase. */
-export function signInWith(provider) {
-  location.assign(authUrl(`authorize?provider=${provider}&redirect_to=${encodeURIComponent(returnUrl())}`));
+export async function signInWith(provider) {
+  const verifier = base64Url(crypto.getRandomValues(new Uint8Array(48)));
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(verifier));
+  localStorage.setItem(STORAGE_KEYS.authPkce, verifier);
+  const params = new URLSearchParams({
+    provider,
+    redirect_to: returnUrl(),
+    code_challenge: base64Url(new Uint8Array(digest)),
+    code_challenge_method: "s256",
+  });
+  location.assign(authUrl(`authorize?${params}`));
 }
 
 /** Envoie un code de connexion par e-mail (le compte est créé au besoin). */

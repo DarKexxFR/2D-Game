@@ -68,7 +68,7 @@ async function connect(page, browser, net = {}, realtime = fakeRealtime(), { sup
   if (accounts[0]) await logIn(page, accounts[0]);
   await openDuelMenu(page, realtime, "Hote", net);
   await page.locator("#btnDuelHost").click();
-  await expect(page.locator("#duelRoomCode")).toHaveText(/^[A-Z2-9]{4}$/);
+  await expect(page.locator("#duelRoomCode")).toHaveText(/^[A-Z2-9]{6}$/);
   const code = await page.locator("#duelRoomCode").textContent();
 
   const guest = await (await browser.newContext()).newPage();

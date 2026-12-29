@@ -9,7 +9,7 @@ export { isOnlineEnabled };
 /**
  * Envoie le score d'une partie. Renvoie un statut :
  *  "sent", "defaultName" (pseudo par défaut, partagé par tout le monde),
- *  "empty" (partie sans XP), "rateLimited" (anti-spam côté base) ou "error".
+ *  "empty" (partie sans XP), "rateLimited" (anti-spam côté base), "refused" (score impossible) ou "error".
  */
 export async function submitScore({ name, wave, xp, lvl, day, nightmare = false, pulse = 0 }) {
   if (name.trim().toLowerCase() === DEFAULT_PSEUDO.toLowerCase()) return "defaultName";
@@ -33,6 +33,7 @@ export async function submitScore({ name, wave, xp, lvl, day, nightmare = false,
     });
     return "sent";
   } catch (err) {
+    if (String(err.message).includes("Score refusé")) return "refused"; // valeurs impossibles
     // P0001 = exception levée par le trigger anti-spam (voir supabase/schema.sql)
     if (String(err.message).includes("P0001")) return "rateLimited";
     console.warn("Score non envoyé :", err);
@@ -45,6 +46,7 @@ export const SUBMIT_MESSAGES = {
   defaultName: "Choisis un pseudo pour apparaître au classement mondial",
   empty: "",
   rateLimited: "⏱️ Score non envoyé : parties trop rapprochées",
+  refused: "Score refusé par le classement mondial",
   error: "Classement mondial indisponible",
 };
 

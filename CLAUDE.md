@@ -12,7 +12,7 @@ sert qu'aux outils (Prettier, Playwright).
 
 - En ligne (GitHub Pages) : https://darkexxfr.github.io/2D-Game/Survivor/
 - Déménagement en cours vers **https://last-pulse.com**, hébergé chez **IONOS** (envoi SFTP par
-  `.github/workflows/deploy.yml` à chaque push sur `main`, cache réglé dans `Survivor/.htaccess`) : voir
+  `.github/workflows/deploy.yml` après des tests verts sur `main`, cache réglé dans `Survivor/.htaccess`) : voir
   `HEBERGEMENT.md`. L'ancienne adresse devient une passerelle (`src/transfer.js`, activée par
   `REDIRECT_ENABLED`) qui emporte la progression du navigateur. **Ne jamais** mettre le domaine
   personnalisé dans les réglages GitHub Pages : GitHub redirigerait avant le transfert.
@@ -250,7 +250,7 @@ Principes :
     connectés seulement. Ajout par pseudo (s'il est unique) ou code ami, demande à accepter (tables
     `player_profiles` / `friendships`, RPC `friends_sync` / `friend_request` / `friend_respond` / `friend_remove`).
     Présence : `friends_sync` toutes les `FRIENDS.syncMs` (en ligne = vu depuis moins de 75 s, statut menu / jeu /
-    duel). Chaque joueur écoute son canal Realtime `amis-<id>` : « DÉFIER » crée une partie de duel et y envoie
+    duel). Chaque joueur écoute son canal Realtime `amis-<clé>` (clé secrète donnée à ses seuls amis par `friends_sync`) : « DÉFIER » crée une partie de duel et y envoie
     le code, l'ami accepte (fenêtre `#friendInvite`) et rejoint ; duel en ligne habituel, donc classé ELO avec
     les mêmes règles anti-abus. En partie, un défi reçu est refusé « occupé ». Tests : faux RPC dans `fixtures.js`.
 - **Coop en ligne** (bouton « COOP », écran `ui/coopMenu.js`, `#modal=coop`, réglages `COOP` dans `config.js`) :
@@ -580,6 +580,14 @@ Principes :
 
 - **Sauvegardes** : ne jamais renommer les clés `survivor_*` de `STORAGE_KEYS` (les joueurs
   perdraient leur progression). Un changement de format = migration dans `storage.js`.
+- **Données venues d'ailleurs** (duel, coop, lien, classement) : jamais utilisées telles quelles. Nombres par
+  `safeNumber`, pseudos par `safeName`, noms de champ par `safeKey` (`utils/safe.js`), gains de duel par `safeRunStats` ;
+  affichage par `textContent`, jamais `innerHTML`. Aucune session acceptée depuis l'URL (connexion Google / Discord en
+  PKCE, `services/auth.js`) ; `#transfer` demande toujours et n'emporte que `MOVED_KEYS`. Politique de contenu (CSP) dans
+  `Survivor/.htaccess` : tout nouveau service externe s'y ajoute. Tests : `tests/security.spec.js`.
+- **Droits Supabase** : `revoke ... from public` ne suffit pas (anon et authenticated ont leurs propres droits par
+  défaut). Toute nouvelle fonction SQL s'ajoute à la liste des droits en fin de `schema.sql`. Une colonne écrite par le jeu
+  dans un classement = l'ajouter au `grant insert (...)`. Le dépôt est public : ne pas y décrire une faille non corrigée.
 - **Supabase** : seule la clé publique `sb_publishable_…` (dans `config.js`) a sa place dans
   le code. **Jamais** de clé secrète (`sb_secret_…`, JWT service_role) dans le dépôt, les
   commits ou les messages. Le schéma (tables, vues, RPC, triggers anti-spam) est dans

@@ -7,6 +7,8 @@
 // un primitif JSON, soit `{ $: n }` (référence à l'entrée n), soit `{ "#": "Infinity" }` (nombre
 // spécial) ou `{ u: 1 }` (undefined). Les racines occupent les premières entrées, dans l'ordre.
 
+import { safeKey } from "./safe.js";
+
 /** Valeur impossible à sauvegarder (fonction, objet d'une classe…) : `path` dit où elle se trouve. */
 export class SnapshotError extends Error {
   /** @param {string} path */
@@ -88,6 +90,8 @@ export function encodeSnapshot(roots, { empty = [] } = {}) {
  * @param {Record<string, object>} live
  */
 export function decodeSnapshot({ roots, table }, live) {
+  // Une copie peut venir d'un autre joueur (coop) : seules les racines attendues sont écrites
+  if (!roots.every((name) => Object.hasOwn(live, name))) throw new Error("Copie refusée : racine inconnue");
   /** @type {any[]} */
   const objs = table.map(([kind], i) => {
     const target = i < roots.length ? live[roots[i]] : null;
@@ -111,7 +115,7 @@ export function decodeSnapshot({ roots, table }, live) {
     if (kind === "a") for (const v of data) obj.push(value(v));
     else if (kind === "s") for (const v of data) obj.add(value(v));
     else if (kind === "m") for (const [k, v] of data) obj.set(value(k), value(v));
-    else for (const key of Object.keys(data)) obj[key] = value(data[key]);
+    else for (const key of Object.keys(data)) if (safeKey(key)) obj[key] = value(data[key]);
   });
   return Object.fromEntries(roots.map((name, i) => [name, objs[i]]));
 }

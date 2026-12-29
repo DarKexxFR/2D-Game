@@ -1,22 +1,38 @@
 name: Déploiement sur IONOS
 
+# Après des tests verts sur main (tests.yml) ; « Run workflow » force un envoi sans les attendre.
 on:
-  push:
-    branches:
-      - main
+  workflow_run:
+    workflows: [Tests]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploiement
 
 jobs:
   deploy:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
     runs-on: ubuntu-latest
+    env:
+      COMMIT: ${{ github.event.workflow_run.head_sha || github.sha }}
     steps:
       - name: Récupération du code
         uses: actions/checkout@v4
+        with:
+          ref: ${{ env.COMMIT }}
+          persist-credentials: false
 
       # Version du jeu (7 premiers caractères du commit) : jointe aux rapports d'erreurs (services/diagnostics.js)
       - name: Numéro de version
         run: |
-          printf '// Généré au déploiement (.github/workflows/deploy.yml) : commit envoyé en ligne.\nexport const BUILD = "%s";\n' "${GITHUB_SHA::7}" > Survivor/src/build.js
+          printf '// Généré au déploiement (.github/workflows/deploy.yml) : commit envoyé en ligne.\nexport const BUILD = "%s";\n' "${COMMIT::7}" > Survivor/src/build.js
           cat Survivor/src/build.js
 
       # FTP-Deploy-Action ne sait pas faire de SFTP (seulement ftp / ftps) : on passe par lftp.
@@ -30,10 +46,18 @@ jobs:
           SFTP_HOST: ${{ secrets.SFTP_HOST }}
           SFTP_USERNAME: ${{ secrets.SFTP_USERNAME }}
           SFTP_PASSWORD: ${{ secrets.SFTP_PASSWORD }}
+          SFTP_KNOWN_HOSTS: ${{ secrets.SFTP_KNOWN_HOSTS }} # empreinte du serveur (voir HEBERGEMENT.md)
           IONOS_DIR: ${{ vars.IONOS_DIR || 'last-pulse' }}
         run: |
+          if [ -n "$SFTP_KNOWN_HOSTS" ]; then
+            printf '%s\n' "$SFTP_KNOWN_HOSTS" > "$RUNNER_TEMP/known_hosts"
+            CHECK="set sftp:auto-confirm no; set sftp:connect-program 'ssh -a -x -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$RUNNER_TEMP/known_hosts';"
+          else
+            echo "::warning::Secret SFTP_KNOWN_HOSTS absent : l'identité du serveur n'est pas vérifiée (voir HEBERGEMENT.md)"
+            CHECK="set sftp:auto-confirm yes;"
+          fi
           lftp -u "$SFTP_USERNAME","$SFTP_PASSWORD" -p 22 "sftp://$SFTP_HOST" -e "
-            set sftp:auto-confirm yes;
+            $CHECK
             set net:max-retries 2;
             mirror --reverse --verbose --parallel=4 Survivor/ $IONOS_DIR;
             bye"

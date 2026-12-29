@@ -7,7 +7,7 @@ adresse (`darkexxfr.github.io/2D-Game/Survivor/`) devient donc une **passerelle*
 la progression du joueur vers last-pulse.com (`Survivor/src/transfer.js`), une seule fois.
 
 - **last-pulse.com** : servi par **IONOS** (espace web du pack d'hébergement). À chaque push sur
-  `main`, GitHub Actions envoie le dossier `Survivor/` en SFTP (`.github/workflows/deploy.yml`).
+  `main`, une fois les tests verts, GitHub Actions envoie le dossier `Survivor/` en SFTP (`.github/workflows/deploy.yml`).
   Le cache du navigateur est réglé par `Survivor/.htaccess`. Netlify n'est plus utilisé.
   Le service worker (`Survivor/sw.js`, jeu hors connexion) doit rester servi depuis la racine du jeu et
   toujours revérifié (règle `max-age=0` du `.htaccess`) : sinon les joueurs garderaient une ancienne version.
@@ -22,7 +22,10 @@ la progression du joueur vers last-pulse.com (`Survivor/src/transfer.js`), une s
    `SFTP_HOST` (le serveur, sans `sftp://`), `SFTP_USERNAME`, `SFTP_PASSWORD`. Jamais dans le code.
 3. Le jeu est envoyé dans le dossier `last-pulse` de l'espace web (IONOS refuse de relier un
    domaine à la racine). Pour un autre dossier : onglet **Variables** → `IONOS_DIR`.
-4. **Actions → Déploiement sur IONOS → Run workflow** pour un premier envoi, et vérifier qu'il est vert.
+4. **Empreinte du serveur** (conseillé) : sans elle, le mot de passe pourrait être envoyé à un faux serveur. Dans un
+   terminal, `ssh-keyscan ACCESS-XXXX.webspace-host.com` (le même serveur que `SFTP_HOST`), puis coller tout le
+   résultat dans un secret `SFTP_KNOWN_HOSTS`. Si IONOS change de clé, l'envoi échoue : refaire cette étape.
+5. **Actions → Déploiement sur IONOS → Run workflow** pour un premier envoi, et vérifier qu'il est vert.
 
 ## 2. Domaine chez IONOS
 

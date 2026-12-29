@@ -6,6 +6,7 @@
 import { COOP, NET } from "../config.js";
 import { newRoomCode } from "./netplay.js";
 import { joinChannel } from "./realtime.js";
+import { safeName } from "../utils/safe.js";
 
 /**
  * @typedef {{ id: string, name: string, connected: boolean, relay: boolean, pc: RTCPeerConnection | null,
@@ -100,7 +101,7 @@ export function joinCoop(code, name) {
           if (data.type === "welcome") {
             answered = true;
             hostId = data.from;
-            coopNet.hostName = data.name || "";
+            coopNet.hostName = safeName(data.name);
             peers.set(hostId, newPeer(hostId, coopNet.hostName));
             resolve();
           }
@@ -177,7 +178,7 @@ function onHello(msg) {
   const refuse = (type) => channel.send("sig", { type, from: me, to: msg.from });
   if (!coopNet.open) return refuse("started");
   if (peers.size >= COOP.maxPlayers - 1) return refuse("full");
-  const peer = newPeer(msg.from, String(msg.name || "").slice(0, 16));
+  const peer = newPeer(msg.from, safeName(msg.name));
   peers.set(peer.id, peer);
   channel.send("sig", { type: "welcome", from: me, to: peer.id, name: myName });
   startPeer(peer, true);
